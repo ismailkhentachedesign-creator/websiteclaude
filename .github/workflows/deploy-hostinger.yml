@@ -1,23 +1,24 @@
-# Builds the site on GitHub and uploads it to Hostinger by FTP on every push to main.
-# Needs three repository secrets (GitHub → Settings → Secrets and variables → Actions):
-#   FTP_SERVER    the FTP IP from hPanel → Files → FTP Accounts, without ftp:// (e.g. 145.14.153.111)
-#   FTP_USERNAME  the main FTP account (u…); the site lives in domains/ismailkhentache.com/public_html
-#   FTP_PASSWORD  that account's password
-name: Deploy to Hostinger
+# Builds the site on every push to main and saves the finished website (dist/) to the
+# `deploy` branch. Hostinger (hPanel → Advanced → Git) pulls that branch into
+# domains/ismailkhentache.com/public_html. No FTP or secrets needed.
+name: Build for Hostinger
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: deploy-hostinger
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -30,11 +31,14 @@ jobs:
 
       - run: npm run build
 
-      - name: Upload to Hostinger
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      - name: Publish dist/ to the deploy branch
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./dist/
-          server-dir: ./domains/ismailkhentache.com/public_html/
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: deploy
+          force_orphan: true
+          enable_jekyll: true
+          user_name: Ismail Khentache
+          user_email: ismailkhentache.design@gmail.com
+          commit_message: Site build
