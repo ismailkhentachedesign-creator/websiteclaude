@@ -1,0 +1,179 @@
+---
+/**
+ * Checkerboard project rows (after unanim.studio): full-bleed, one half image,
+ * one half caption, alternating sides. Logical properties, so RTL mirrors.
+ * Narrow: image on top, caption below. Each row is one link named by the title.
+ * Images reserve their box on the surface colour (loaders: no shift).
+ */
+import { Picture } from 'astro:assets';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import type { Lang } from '@/i18n/ui';
+import { localizePath } from '@/i18n/utils';
+import { categoryLabels, countryLabels, label } from '@/i18n/labels';
+import { fallbackAttrs, slugOf, type WorkEntry } from '@/lib/work';
+
+interface Props {
+  entries: WorkEntry[];
+  lang: Lang;
+  headingLevel?: 2 | 3;
+  /** Load the first row eagerly when it sits above the fold. */
+  eagerFirst?: boolean;
+}
+
+const { entries, lang, headingLevel = 3, eagerFirst = false } = Astro.props;
+const Title = `h${headingLevel}` as 'h2' | 'h3';
+---
+
+<ol class="rows" role="list">
+  {
+    entries.map((entry, i) => {
+      const d = entry.data;
+      const fb = fallbackAttrs(entry, lang);
+      const meta = [label(categoryLabels, d.category, lang), label(countryLabels, d.country, lang)].filter(Boolean);
+      return (
+        <li class:list={['row', { 'row--flip': i % 2 === 1 }, { reveal: i > 0 || !eagerFirst }]}>
+          <a href={localizePath(`/work/${slugOf(entry)}`, lang)} class="row__link">
+            <div class="row__media">
+              <Picture
+                src={d.cover}
+                alt=""
+                formats={['avif', 'webp']}
+                widths={[480, 800, 1200, 1600]}
+                sizes="(min-width: 768px) 50vw, 100vw"
+                loading={eagerFirst && i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={eagerFirst && i === 0 ? 'high' : undefined}
+              />
+            </div>
+            <div class="row__caption">
+              <span class="row__index text-meta num">{String(i + 1).padStart(2, '0')}</span>
+              <div class="row__text">
+                <Title class="row__title">
+                  <span {...fb}>{d.title}</span>
+                  <ArrowUpRight class="row__icon flip-rtl" aria-hidden="true" />
+                </Title>
+                <p class="row__meta text-secondary">
+                  {meta.map((m) => <span>{m}</span>)}
+                  {d.year && <span class="num">{d.year}</span>}
+                </p>
+                <p class="row__summary" {...fb}>{d.summary}</p>
+              </div>
+            </div>
+          </a>
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .rows {
+    margin: 0;
+    padding: 0;
+    border-block-start: var(--rule) solid var(--line);
+  }
+
+  .row {
+    border-block-end: var(--rule) solid var(--line);
+  }
+
+  .row__link {
+    display: grid;
+    grid-template-columns: 1fr;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .row__media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background-color: var(--surface);
+  }
+
+  .row__media :global(picture),
+  .row__media :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .row__media :global(img) {
+    transition: opacity var(--motion-200) var(--ease-out);
+  }
+
+  .row__caption {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--s-6);
+    padding: var(--s-6) var(--gutter) var(--s-8);
+  }
+
+  .row__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+  }
+
+  .row__title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+    font-size: var(--t-h2);
+    line-height: var(--lh-heading);
+  }
+
+  .row__title :global(.row__icon) {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.5;
+    color: var(--fg-2);
+  }
+
+  .row__meta {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--s-4);
+    color: var(--fg-2);
+  }
+
+  .row__summary {
+    max-width: 44ch;
+    margin-block-start: var(--s-2);
+    color: var(--fg-2);
+  }
+
+  @media (min-width: 768px) {
+    .row__link {
+      grid-template-columns: 1fr 1fr;
+    }
+    .row--flip .row__media {
+      order: 2;
+    }
+    .row__caption {
+      padding: var(--s-8);
+    }
+  }
+
+  @media (hover: hover) {
+    .row__link:hover :global(img) {
+      opacity: 0.88;
+    }
+    .row__link:hover .row__title span {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.12em;
+    }
+    .row__link:hover :global(.row__icon) {
+      color: var(--accent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row__media :global(img) {
+      transition: none;
+    }
+  }
+</style>

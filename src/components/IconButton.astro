@@ -1,0 +1,119 @@
+---
+/**
+ * Square icon-only button with a real tooltip (icon-buttons skill).
+ * - aria-label is the accessible name; the tooltip repeats it visually
+ *   on hover and keyboard focus (aria-hidden so it is not read twice).
+ * - 44×44 hit area (viewports skill). Never uses title="".
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'button'> {
+  label: string;
+  shortcut?: string;
+  tooltipPlacement?: 'below' | 'above';
+}
+
+const { label, shortcut, tooltipPlacement = 'below', class: className, ...rest } = Astro.props;
+---
+
+<span class:list={['icon-btn-wrap', `tip-${tooltipPlacement}`]}>
+  <button type="button" class:list={['icon-btn', className]} aria-label={label} {...rest}>
+    <slot />
+  </button>
+  <span class="tooltip" role="tooltip" aria-hidden="true">
+    {label}
+    {shortcut && <kbd>{shortcut}</kbd>}
+  </span>
+</span>
+
+<style>
+  .icon-btn-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--hit);
+    height: var(--hit);
+    color: var(--fg);
+    border: var(--rule) solid transparent;
+  }
+
+  .icon-btn :global(svg) {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.5;
+  }
+
+  @media (hover: hover) {
+    .icon-btn:hover {
+      border-color: var(--line-input);
+    }
+  }
+
+  .tooltip {
+    position: absolute;
+    inset-inline-end: 0;
+    z-index: var(--z-tooltip);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding: var(--s-1) var(--s-2);
+    background: var(--fg);
+    color: var(--bg);
+    font-family: var(--f-body);
+    font-size: var(--t-meta);
+    line-height: var(--lh-meta);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--motion-100) var(--ease-in),
+      visibility 0s linear var(--motion-100);
+  }
+
+  .tip-below .tooltip {
+    inset-block-start: calc(100% + var(--s-1));
+  }
+
+  .tip-above .tooltip {
+    inset-block-end: calc(100% + var(--s-1));
+  }
+
+  .tooltip kbd {
+    font-family: var(--f-latin);
+    font-size: var(--t-meta);
+    padding-inline: var(--s-1);
+    border: var(--rule) solid currentColor;
+  }
+
+  .icon-btn:focus-visible + .tooltip {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity var(--motion-150) var(--ease-out),
+      visibility 0s;
+  }
+
+  @media (hover: hover) {
+    .icon-btn:hover + .tooltip {
+      opacity: 1;
+      visibility: visible;
+      transition:
+        opacity var(--motion-150) var(--ease-out) var(--motion-300),
+        visibility 0s linear var(--motion-300);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tooltip,
+    .icon-btn:focus-visible + .tooltip,
+    .icon-btn:hover + .tooltip {
+      transition: none;
+    }
+  }
+</style>

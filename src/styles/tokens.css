@@ -1,0 +1,146 @@
+/* =========================================================================
+   Design tokens — Ismail Khentache
+   Rules: .ux-profile.md (typography, spacing, colour-palette, motion,
+   viewports skills). Change values here, never inline in components.
+   ========================================================================= */
+
+:root {
+  /* ---------- Raw palette (do not use directly in components) ---------- */
+  --raw-black: #0a0a0a;
+  --raw-surface: #111111;
+  --raw-hairline: #262626;
+  --raw-grey-input: #6b6b6b;
+  --raw-white: #f5f5f5;
+  --raw-grey: #8a8a8a;
+  --raw-red: #ed1c24;        /* brand red: marks, rules, focus */
+  --raw-red-fill: #d41920;   /* button fill: white label 4.8:1 */
+  --raw-ink: #1a1a1a;
+  --raw-ink-2: #5c5c5c;      /* 6.1:1 on light bg */
+  --raw-light-line: #d9d9d9;
+  --raw-light-input: #767676; /* 4.2:1 on light bg (≥3:1 for field edges) */
+
+  /* ---------- Semantic colour (dark is the default theme) ---------- */
+  --bg: var(--raw-black);           /* L0 canvas  ~60% */
+  --surface: var(--raw-surface);    /* L1 surface ~30% */
+  --line: var(--raw-hairline);      /* rules + dividers only */
+  --line-input: var(--raw-grey-input); /* form field edges, ≥3:1 */
+  --fg: var(--raw-white);           /* 18.1:1 */
+  --fg-2: var(--raw-grey);          /* 5.7:1 on bg, 5.5:1 on surface */
+  --accent: var(--raw-red);         /* ≤10% of a viewport */
+  --accent-fill: var(--raw-red-fill);
+  --on-accent: var(--raw-white);
+  --focus: var(--raw-red);          /* 4.5:1 on bg, 4.0:1 on light bg */
+
+  /* ---------- Type families ---------- */
+  /* Display: Funnel Display; any Arabic word on English pages falls to Plex Arabic */
+  --f-display: 'Funnel Display', 'IBM Plex Sans Arabic', 'Space Grotesk', system-ui, sans-serif;
+  --f-latin: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-arabic: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --f-body: var(--f-latin);
+
+  /* ---------- Weights (400 / 500 only) ---------- */
+  --w-regular: 400;
+  --w-medium: 500;
+  --w-display: 500; /* Funnel Display (EN) and IBM Plex Sans Arabic (AR) headlines */
+
+  /* ---------- Type scale: Minor Third (1.2), extended for display ----- */
+  --t-meta: 0.75rem;       /* 12px — meta only */
+  --t-secondary: 0.875rem; /* 14px */
+  --t-body: 1rem;          /* 16px */
+  --t-h4: 1.2rem;          /* step 1 */
+  --t-h3: 1.44rem;         /* step 2 */
+  --t-h2: clamp(1.73rem, 1.38rem + 1.5vw, 2.49rem);   /* step 3 → 5 */
+  --t-h1: clamp(2.49rem, 1.98rem + 2.2vw, 3.58rem);   /* step 5 → 7 */
+  --t-display: clamp(2.99rem, 1.98rem + 4.4vw, 5.16rem); /* step 6 → 9 */
+  /* Wordmark-size name in the hero/footer — treated as a logo, not text
+     hierarchy (documented exception in .ux-profile.md) */
+  --t-giant: clamp(3.5rem, 15.5vw, 15rem);
+
+  /* ---------- Line heights ---------- */
+  --lh-display: 1.1;
+  --lh-heading: 1.2;
+  --lh-sub: 1.25;
+  --lh-body: 1.55;
+  --lh-body-ar: 1.6;
+  --lh-meta: 1.4;
+
+  --tracking-display: -0.02em; /* Latin only, sizes ≥ 2rem */
+  --tracking-meta: 0.04em;
+
+  /* ---------- Spacing: 8pt grid, 4pt micro ---------- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --s-24: 96px;
+  --s-32: 128px;
+
+  --section-gap: var(--s-24);
+  --gutter: var(--s-4);
+  --prose-max: 68ch;
+
+  /* ---------- Viewports (three tokens only) ---------- */
+  --vp-narrow: 375px;
+  --vp-medium: 768px;
+  --vp-wide: 1280px;
+
+  /* ---------- Chrome ---------- */
+  --header-h: 64px;
+  --hit: 44px;          /* WCAG 2.2 AA touch floor used for icon buttons */
+  --hit-primary: 48px;  /* primary buttons */
+  --radius: 0;          /* Swiss: square corners everywhere */
+  --rule: 1px;
+
+  /* ---------- Motion (100 / 150 / 200 / 300 only) ---------- */
+  --motion-100: 100ms;
+  --motion-150: 150ms;
+  --motion-200: 200ms;
+  --motion-300: 300ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --slide: 8px;
+
+  /* ---------- Layers ---------- */
+  --z-header: 10;
+  --z-overlay: 50;
+  --z-tooltip: 60;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --section-gap: var(--s-32);
+    --gutter: var(--s-8);
+    --header-h: 80px;
+  }
+}
+
+/* Arabic site: IBM Plex Sans Arabic everywhere (titles, body, numbers, Latin
+   words), slightly more open leading, no negative tracking */
+:root:lang(ar) {
+  --f-display: var(--f-arabic);
+  --f-latin: var(--f-arabic);
+  --t-giant: clamp(3.5rem, 14vw, 13.5rem);
+  --f-body: var(--f-arabic);
+  --lh-body: var(--lh-body-ar);
+  /* Arabic ascenders + diacritics need room: top of the typography range */
+  --lh-display: 1.25;
+  --lh-heading: 1.25;
+  --tracking-display: 0;
+  --tracking-meta: 0;
+}
+
+/* Light section: swaps semantic tokens, children inherit */
+.theme-light {
+  --bg: var(--raw-white);
+  --surface: #ebebeb;
+  --line: var(--raw-light-line);
+  --line-input: var(--raw-light-input);
+  --fg: var(--raw-ink);
+  --fg-2: var(--raw-ink-2);
+  background-color: var(--bg);
+  color: var(--fg);
+}

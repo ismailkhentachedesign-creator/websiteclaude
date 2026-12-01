@@ -1,0 +1,17 @@
+[
+    {
+        "id":  "321-studio",
+        "project":  "321-studio",
+        "name":  "Zakaria Aljasmi",
+        "role":  {
+                     "en":  "321 Studio",
+                     "ar":  "321 استوديو"
+                 },
+        "quote":  {
+                      "en":  "We worked with you on several projects, and every one stood out for its creativity, quality and precision. I can say he turned our ideas into beautiful, professional designs, and the result was always of a high standard.",
+                      "ar":  "تعاملنا معك في عدة مشاريع وكانت جميع التجارب مميزة من حيث الإبداع والجودة والدقة في التنفيذ. اقدر اقول انه حول أفكارنا إلى تصاميم جميلة واحترافية، وكانت النتيجة دائمًا على مستوى عالي."
+                  },
+        "draft":  false,
+        "order":  1
+    }
+]

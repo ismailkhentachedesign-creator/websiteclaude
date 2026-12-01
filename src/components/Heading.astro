@@ -1,0 +1,55 @@
+---
+/**
+ * Headline with the portfolio's signature small red rectangle after it.
+ * The mark is decorative (aria-hidden).
+ */
+interface Props {
+  level?: 1 | 2 | 3;
+  size?: 'display' | 'h1' | 'h2' | 'h3';
+  mark?: boolean;
+  id?: string;
+  class?: string;
+  lang?: string;
+  dir?: 'ltr' | 'rtl';
+}
+
+const { level = 2, size, mark = true, id, class: className, lang, dir } = Astro.props;
+const Tag = `h${level}` as 'h1' | 'h2' | 'h3';
+const sizeClass = size ? `heading--${size}` : undefined;
+
+// The red square doubles as the full stop: drop a trailing "." so it never
+// reads "value.▪". Slot content here is always plain text.
+let html = (await Astro.slots.render('default')).trim();
+if (mark) html = html.replace(/[.。]$/, '');
+---
+
+<Tag id={id} lang={lang} dir={dir} class:list={['heading', sizeClass, className]}>
+  <Fragment set:html={html} />{mark && <span class="heading__mark" aria-hidden="true"></span>}
+</Tag>
+
+<style>
+  .heading--display {
+    font-size: var(--t-display);
+    line-height: var(--lh-display);
+  }
+  .heading--h1 {
+    font-size: var(--t-h1);
+    line-height: var(--lh-display);
+  }
+  .heading--h2 {
+    font-size: var(--t-h2);
+  }
+  .heading--h3 {
+    font-size: var(--t-h3);
+  }
+
+  /* Square red mark sitting on the baseline, like the PDF */
+  .heading__mark {
+    display: inline-block;
+    width: 0.2em;
+    height: 0.2em;
+    margin-inline-start: 0.12em;
+    background-color: var(--accent);
+    vertical-align: baseline;
+  }
+</style>

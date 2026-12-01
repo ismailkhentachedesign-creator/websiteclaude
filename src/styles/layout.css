@@ -1,0 +1,46 @@
+/* =========================================================================
+   Layout: container, grid, section rhythm, hairline rules
+   Breakpoint: one query only — 768px (viewports skill: narrow / medium / wide).
+   ========================================================================= */
+
+/* Page content is capped; chrome (header, footer bars) is full-width and
+   uses .container only for its inner alignment. */
+.container {
+  width: 100%;
+  max-width: calc(var(--vp-wide) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* 4 columns narrow, 12 columns medium and up */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--s-4);
+  row-gap: var(--s-8);
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--s-6);
+  }
+}
+
+.section {
+  padding-block: var(--section-gap);
+}
+
+.section + .section:not(.theme-light, .section--flush) {
+  border-block-start: var(--rule) solid var(--line);
+}
+
+.rule {
+  border: 0;
+  border-block-start: var(--rule) solid var(--line);
+}
+
+/* Vertical rhythm helper for stacked content */
+.stack > * + * {
+  margin-block-start: var(--stack-gap, var(--s-4));
+}

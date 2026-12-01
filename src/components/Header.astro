@@ -1,0 +1,525 @@
+---
+/**
+ * Site chrome, after unanim.studio:
+ * - Top bar: logo · live Algiers time · language. Scrolls with the page.
+ *   On the home hero it overlays the photo (overlay prop).
+ * - "Start a project" card fixed top-right (medium and up).
+ * - Floating bottom dock on every page: [Menu] + current page (medium+)
+ *   or the primary CTA (narrow). Square corners — no pills (profile).
+ * - Menu: full-height sheet (surfaces), focus trapped, Esc closes,
+ *   focus returns to the Menu button (keyboard).
+ */
+import MenuIcon from '@lucide/astro/icons/menu';
+import X from '@lucide/astro/icons/x';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import type { Lang } from '@/i18n/ui';
+import { contact } from '@/i18n/ui';
+import { basePath, isCurrent, localizePath, t } from '@/i18n/utils';
+import Logo from './Logo.astro';
+import LangSwitch from './LangSwitch.astro';
+import Button from './Button.astro';
+import IconButton from './IconButton.astro';
+
+interface Props {
+  lang: Lang;
+  overlay?: boolean;
+}
+
+const { lang, overlay = false } = Astro.props;
+const tr = t(lang);
+const url = Astro.url;
+
+const links = [
+  { path: '/', label: tr('nav.home') },
+  { path: '/work', label: tr('nav.work') },
+  { path: '/about', label: tr('nav.about') },
+  { path: '/blog', label: tr('nav.blog') },
+  { path: '/contact', label: tr('nav.contact') },
+];
+const current = links.slice().reverse().find((l) => isCurrent(url, l.path)) ?? links[0];
+const contactHref = localizePath('/contact', lang);
+const onContact = basePath(url.pathname) === '/contact';
+---
+
+<header class:list={['topbar', { 'topbar--overlay': overlay }]}>
+  <div class="topbar__inner">
+    <a href={localizePath('/', lang)} class="topbar__logo" aria-label={tr('logo.home')}>
+      <Logo height={28} />
+    </a>
+    <div class="topbar__meta">
+      <p class="topbar__time text-meta" data-clock>
+        <span>{tr('time.city')}</span>
+        <time class="num" data-clock-time></time>
+      </p>
+      <LangSwitch lang={lang} />
+    </div>
+  </div>
+</header>
+
+{
+  !onContact && (
+    <a href={contactHref} class="cta-card">
+      <span class="cta-card__mark" aria-hidden="true" />
+      <span class="cta-card__text">
+        <span class="cta-card__title">{tr('cta.start')}</span>
+        <span class="cta-card__sub">{tr('cta.sub')}</span>
+      </span>
+      <ArrowUpRight class="cta-card__icon flip-rtl" aria-hidden="true" />
+    </a>
+  )
+}
+
+<nav class="dock" aria-label={tr('nav.dock')}>
+  <button
+    type="button"
+    class="dock__menu"
+    aria-haspopup="dialog"
+    aria-controls="site-menu"
+    aria-expanded="false"
+    data-menu-open
+  >
+    <span>{tr('nav.menu')}</span>
+    <MenuIcon aria-hidden="true" />
+  </button>
+  <a href={localizePath(current.path, lang)} class="dock__page" aria-current="page">{current.label}</a>
+  {!onContact && <a href={contactHref} class="dock__cta">{tr('cta.start')}</a>}
+</nav>
+
+<dialog id="site-menu" class="menu-sheet" aria-labelledby="menu-title">
+  <div class="menu-sheet__inner">
+    <div class="menu-sheet__top">
+      <h2 id="menu-title" class="visually-hidden">{tr('menu.title')}</h2>
+      <Logo height={28} />
+      <IconButton label={tr('menu.close')} shortcut="Esc" data-menu-close>
+        <X aria-hidden="true" />
+      </IconButton>
+    </div>
+
+    <nav aria-label={tr('nav.label')}>
+      <ol role="list" class="menu-sheet__links">
+        {
+          links.map((l, i) => {
+            const here = l === current;
+            return (
+              <li>
+                <a href={localizePath(l.path, lang)} aria-current={here ? 'page' : undefined}>
+                  <span class="menu-sheet__num text-meta num">{String(i + 1).padStart(2, '0')}</span>
+                  <span>
+                    {l.label}
+                    {here && <span class="menu-mark" aria-hidden="true" />}
+                  </span>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ol>
+    </nav>
+
+    <div class="menu-sheet__bottom">
+      <Button href={contactHref} arrow class="menu-sheet__cta">{tr('cta.start')}</Button>
+      <div class="menu-sheet__meta">
+        <ul role="list" class="menu-sheet__contact text-secondary">
+          <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+          <li>
+            <a href={contact.whatsapp} rel="noopener" target="_blank">
+              {tr('footer.whatsapp')} <span class="num" dir="ltr">{contact.phoneDisplay}</span>
+            </a>
+          </li>
+        </ul>
+        <LangSwitch lang={lang} class="menu-sheet__lang" />
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  // ---------- Live Algiers time (no-JS: city name only) ----------
+  const clock = document.querySelector<HTMLTimeElement>('[data-clock-time]');
+  if (clock) {
+    const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Algiers' });
+    const tick = () => {
+      const now = new Date();
+      clock.textContent = fmt.format(now);
+      clock.dateTime = now.toISOString();
+    };
+    tick();
+    setInterval(tick, 30_000);
+  }
+
+  // ---------- Menu sheet ----------
+  const dialog = document.getElementById('site-menu') as HTMLDialogElement | null;
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]');
+
+  if (dialog && openBtn && closeBtn) {
+    openBtn.addEventListener('click', () => {
+      openBtn.focus(); // Safari does not focus buttons on click
+      dialog.showModal();
+      openBtn.setAttribute('aria-expanded', 'true');
+      closeBtn.focus();
+    });
+    closeBtn.addEventListener('click', () => dialog.close());
+    // Close button, Escape (native cancel) and link clicks all end here.
+    dialog.addEventListener('close', () => {
+      openBtn.setAttribute('aria-expanded', 'false');
+      setTimeout(() => openBtn.focus(), 0);
+    });
+  }
+</script>
+
+<style>
+  /* ---------- Top bar ---------- */
+  .topbar {
+    position: relative;
+    z-index: var(--z-header);
+    width: 100%;
+    color: var(--fg);
+  }
+
+  .topbar--overlay {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    color: var(--raw-white);
+  }
+
+  .topbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-6);
+    height: var(--header-h);
+    padding-inline: var(--gutter);
+  }
+
+  .topbar__logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit);
+  }
+
+  .topbar__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+  }
+
+  .topbar__time {
+    display: none;
+    gap: var(--s-2);
+    color: inherit;
+  }
+
+  .topbar--overlay .topbar__time {
+    color: var(--raw-white);
+  }
+
+  /* Leave room for the fixed CTA card on medium+ */
+  @media (min-width: 768px) {
+    .topbar__meta {
+      margin-inline-end: 304px;
+    }
+    .topbar__time {
+      display: inline-flex;
+    }
+  }
+
+  /* ---------- CTA card (fixed, medium+) ---------- */
+  .cta-card {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .cta-card {
+      position: fixed;
+      inset-block-start: var(--s-3);
+      inset-inline-end: var(--gutter);
+      z-index: var(--z-overlay);
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      width: 280px;
+      min-height: 56px;
+      padding: var(--s-2) var(--s-3);
+      background-color: var(--raw-surface);
+      border: var(--rule) solid #333333;
+      color: var(--raw-white);
+      text-decoration: none;
+    }
+    .cta-card__mark {
+      flex: none;
+      width: 32px;
+      height: 32px;
+      background-color: var(--accent-fill);
+    }
+    .cta-card__text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+    .cta-card__title {
+      font-size: var(--t-secondary);
+      font-weight: var(--w-medium);
+      line-height: 1.3;
+    }
+    .cta-card__sub {
+      font-size: var(--t-meta);
+      line-height: var(--lh-meta);
+      color: var(--raw-grey);
+    }
+    .cta-card :global(.cta-card__icon) {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      stroke-width: 1.5;
+      color: var(--raw-grey);
+    }
+  }
+
+  @media (hover: hover) {
+    .cta-card:hover :global(.cta-card__icon) {
+      color: var(--accent);
+    }
+    .cta-card:hover {
+      border-color: var(--raw-grey);
+    }
+  }
+
+  /* ---------- Bottom dock ---------- */
+  .dock {
+    position: fixed;
+    inset-block-end: var(--s-4);
+    inset-inline-start: 50%;
+    z-index: var(--z-overlay);
+    display: flex;
+    align-items: stretch;
+    gap: var(--s-1);
+    padding: var(--s-1);
+    background-color: var(--raw-surface);
+    border: var(--rule) solid #333333;
+    color: var(--raw-white);
+    transform: translateX(-50%);
+  }
+
+  :global([dir='rtl']) .dock {
+    transform: translateX(50%);
+  }
+
+  .dock__menu {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-6);
+    min-height: var(--hit);
+    padding-inline: var(--s-4);
+    font-size: var(--t-secondary);
+    font-weight: var(--w-medium);
+    color: var(--raw-white);
+  }
+
+  .dock__menu :global(svg) {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.5;
+  }
+
+  .dock__page,
+  .dock__cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit);
+    padding-inline: var(--s-4);
+    font-size: var(--t-secondary);
+    font-weight: var(--w-medium);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .dock__page {
+    display: none;
+    background-color: var(--raw-white);
+    color: var(--raw-black);
+  }
+
+  .dock__cta {
+    background-color: var(--accent-fill);
+    color: var(--on-accent);
+  }
+
+  @media (min-width: 768px) {
+    .dock__page {
+      display: inline-flex;
+    }
+    .dock__cta {
+      display: none;
+    }
+  }
+
+  @media (hover: hover) {
+    .dock__menu:hover {
+      background-color: #1c1c1c;
+    }
+  }
+
+  /* ---------- Menu sheet ---------- */
+  .menu-sheet {
+    --enter-y: var(--s-4);
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: var(--raw-black);
+    color: var(--raw-white);
+    opacity: 0;
+    transform: translateY(var(--enter-y));
+    transition:
+      transform var(--motion-150) var(--ease-in),
+      opacity var(--motion-150) var(--ease-in),
+      overlay var(--motion-150) allow-discrete,
+      display var(--motion-150) allow-discrete;
+  }
+
+  .menu-sheet[open] {
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--motion-200);
+    transition-timing-function: var(--ease-out);
+  }
+
+  @starting-style {
+    .menu-sheet[open] {
+      opacity: 0;
+      transform: translateY(var(--enter-y));
+    }
+  }
+
+  .menu-sheet::backdrop {
+    background: var(--raw-black);
+  }
+
+  .menu-sheet__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-8);
+    min-height: 100%;
+    padding: 0 var(--gutter) var(--s-8);
+  }
+
+  .menu-sheet__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-h);
+  }
+
+  .menu-sheet__links {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    margin: 0;
+  }
+
+  .menu-sheet__links a {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-4);
+    padding-block: var(--s-2);
+    font-family: var(--f-display);
+    font-weight: var(--w-display);
+    font-size: clamp(2.49rem, 1.5rem + 5vw, 5.16rem);
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-display);
+    text-decoration: none;
+    color: var(--raw-white);
+    border-block-end: var(--rule) solid var(--raw-hairline);
+  }
+
+  .menu-sheet__links a:not([aria-current]) {
+    color: var(--raw-grey);
+  }
+
+  @media (hover: hover) {
+    .menu-sheet__links a:hover {
+      color: var(--raw-white);
+    }
+  }
+
+  .menu-sheet__num {
+    min-width: 3ch;
+    font-family: var(--f-latin);
+    letter-spacing: 0;
+  }
+
+  .menu-mark {
+    display: inline-block;
+    width: 0.16em;
+    height: 0.16em;
+    margin-inline-start: 0.1em;
+    background-color: var(--accent);
+  }
+
+  .menu-sheet__bottom {
+    margin-block-start: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-6);
+  }
+
+  .menu-sheet__bottom :global(.menu-sheet__cta) {
+    align-self: flex-start;
+  }
+
+  .menu-sheet__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-4);
+  }
+
+  .menu-sheet__contact {
+    display: flex;
+    flex-direction: column;
+    color: var(--raw-grey);
+  }
+
+  .menu-sheet__contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: var(--hit);
+    text-decoration: none;
+  }
+
+  .menu-sheet__meta :global(.menu-sheet__lang) {
+    color: var(--raw-white);
+  }
+
+  @media (max-width: 767.98px) {
+    .menu-sheet__bottom :global(.menu-sheet__cta) {
+      align-self: stretch;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-sheet,
+    .menu-sheet[open] {
+      transform: none;
+      transition:
+        opacity var(--motion-100) linear,
+        overlay var(--motion-100) allow-discrete,
+        display var(--motion-100) allow-discrete;
+    }
+    @starting-style {
+      .menu-sheet[open] {
+        transform: none;
+      }
+    }
+  }
+</style>

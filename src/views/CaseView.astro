@@ -1,0 +1,454 @@
+---
+/**
+ * Route type: Case study (page-patterns, marketing).
+ * Stack: meta + title → hero image → facts → story (MDX: story, client,
+ *        challenge, challenge images, strategic solution) → solution image
+ *        sequence → client words → next project → footer CTA.
+ */
+import { render } from 'astro:content';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import type { Lang } from '@/i18n/ui';
+import { localizePath, t } from '@/i18n/utils';
+import { categoryLabels, countryLabels, industryLabels, label } from '@/i18n/labels';
+import { fallbackAttrs, getWork, slugOf, type WorkEntry } from '@/lib/work';
+import Heading from '@/components/Heading.astro';
+import Lightbox from '@/components/Lightbox.astro';
+import MediaButton from '@/components/MediaButton.astro';
+import Testimonials from '@/components/Testimonials.astro';
+import { getTestimonials } from '@/lib/testimonials';
+
+interface Props {
+  lang: Lang;
+  entry: WorkEntry;
+}
+
+const { lang, entry } = Astro.props;
+const tr = t(lang);
+const d = entry.data;
+const { Content } = await render(entry);
+// English fallback on an Arabic page: mark lang + ltr so punctuation sits right
+const fb = fallbackAttrs(entry, lang);
+const isFallback = 'lang' in fb;
+
+// Next project (wraps around)
+const all = await getWork(lang);
+const idx = all.findIndex((e) => slugOf(e) === slugOf(entry));
+const next = all[(idx + 1) % all.length];
+
+// Client words for this project (real ones only on the live site)
+const voices = await getTestimonials(slugOf(entry));
+
+const facts = [
+  { k: tr('case.client'), v: d.client },
+  { k: tr('case.industry'), v: label(industryLabels, d.industry, lang) },
+  { k: tr('case.country'), v: label(countryLabels, d.country, lang) },
+  { k: tr('case.type'), v: label(categoryLabels, d.category, lang) },
+].filter((f) => f.v);
+
+// Image sequence after the text, split into chapters by `group`.
+// 3:2 and wider spans the full row; squarer/portrait images go two-up;
+// a portrait with no partner sits centred on its own row ("solo").
+type Shot = (typeof d.gallery)[number] & { wide: boolean; solo: boolean };
+const chapters: { label?: string; items: Shot[] }[] = [];
+for (const g of d.gallery) {
+  const last = chapters[chapters.length - 1];
+  const shot = { ...g, wide: g.src.width / g.src.height >= 1.4, solo: false };
+  if (last && last.label === g.group) last.items.push(shot);
+  else chapters.push({ label: g.group, items: [shot] });
+}
+for (const ch of chapters) {
+  let run: Shot[] = [];
+  const flush = () => {
+    if (run.length % 2 === 1) run[run.length - 1].solo = true;
+    run = [];
+  };
+  for (const s of ch.items) {
+    if (s.wide) flush();
+    else run.push(s);
+  }
+  flush();
+}
+const gallery = d.gallery;
+---
+
+<article class="case">
+  <!-- Intro -->
+  <header class="container case__intro">
+    <a href={localizePath('/work', lang)} class="back-link">
+      <ArrowLeft class="flip-rtl" aria-hidden="true" />
+      {tr('case.back')}
+    </a>
+
+    <p class="case__metaline text-meta">
+      <span><span class="k">{tr('case.work')} /</span> <span {...fb}>{d.work}</span></span>
+      {d.year && <span><span class="k">{tr('case.year')} /</span> <span class="num">{d.year}</span></span>}
+      <span><span class="k">{tr('case.role')} /</span> <span {...fb}>{d.role}</span></span>
+    </p>
+
+    <Heading level={1} size="h1" class="case__title" {...fb}>{d.title}</Heading>
+    <p class="case__summary" {...fb}>{d.summary}</p>
+    {isFallback && <p class="case__notice text-meta">{tr('case.untranslated')}</p>}
+  </header>
+
+  <!-- Hero image: full-bleed -->
+  <div class="case__hero-wrap">
+    <MediaButton
+      lang={lang}
+      src={d.cover}
+      alt={d.coverAlt}
+      widths={[640, 960, 1280, 1920, 2400]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="case__hero"
+    />
+  </div>
+
+  <!-- Facts + story -->
+  <section class="section container case__body-wrap">
+    <dl class="facts">
+      {
+        facts.map((f) => (
+          <div class="facts__row">
+            <dt class="text-meta">{f.k}</dt>
+            <dd>{f.v}</dd>
+          </div>
+        ))
+      }
+      {
+        d.deliverables && (
+          <div class="facts__row">
+            <dt class="text-meta">{tr('case.deliverables')}</dt>
+            <dd {...fb}>
+              <ul role="list" class="facts__list">
+                {d.deliverables.map((x) => (
+                  <li>{x}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        )
+      }
+    </dl>
+
+    <div class="case__body" {...fb}>
+      <Content />
+    </div>
+  </section>
+
+  <!-- Image sequence -->
+  {
+    gallery.length > 0 && (
+      <section class="container case__gallery" aria-label={tr('case.gallery')}>
+        {chapters.map((ch) => (
+          <div class="chapter">
+            {ch.label && (
+              <h2 class="chapter__label text-meta" {...fb}>
+                {ch.label}
+              </h2>
+            )}
+            <ul role="list" class="seq">
+              {ch.items.map((g) => (
+                <li class:list={['seq__item', 'reveal', { 'seq__item--wide': g.wide, 'seq__item--solo': g.solo }]}>
+                  <MediaButton
+                    lang={lang}
+                    src={g.src}
+                    alt={g.alt}
+                    widths={g.wide ? [640, 960, 1280, 1920] : [480, 640, 960]}
+                    sizes={g.wide ? '(min-width: 1344px) 1280px, 100vw' : '(min-width: 768px) 640px, 100vw'}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+    )
+  }
+
+  <!-- Client words for this project -->
+  {
+    voices.length > 0 && (
+      <section class="case__voices theme-light" aria-label={tr('home.index.voices')}>
+        <Testimonials lang={lang} items={voices} linkProject={false} />
+      </section>
+    )
+  }
+
+  <!-- Next project -->
+  {
+    next && next !== entry && (
+      <nav class="container next" aria-label={tr('case.next')}>
+        <a href={localizePath(`/work/${slugOf(next)}`, lang)} class="next__link">
+          <span class="next__label text-meta">{tr('case.next')}</span>
+          <span class="next__title" {...fallbackAttrs(next, lang)}>
+            {next.data.title}
+          </span>
+          <ArrowRight class="next__icon flip-rtl" aria-hidden="true" />
+        </a>
+      </nav>
+    )
+  }
+</article>
+
+<Lightbox lang={lang} />
+
+<style>
+  .case__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-6);
+    padding-block: var(--s-8) var(--s-12);
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: var(--hit);
+    font-size: var(--t-secondary);
+    font-weight: var(--w-medium);
+    color: var(--fg-2);
+    text-decoration: none;
+  }
+
+  .back-link :global(svg) {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.5;
+  }
+
+  @media (hover: hover) {
+    .back-link:hover {
+      color: var(--fg);
+    }
+  }
+
+  .case__metaline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-8);
+    width: 100%;
+    padding-block-end: var(--s-3);
+    border-block-end: var(--rule) solid var(--line);
+    color: var(--fg);
+  }
+
+  .case__metaline .k {
+    color: var(--fg-2);
+  }
+
+  .case__summary {
+    max-width: 48ch;
+    font-size: var(--t-h4);
+    line-height: var(--lh-body);
+    color: var(--fg-2);
+  }
+
+  /* ---------- Full-bleed hero ---------- */
+  .case__hero-wrap :global(.case__hero) {
+    border-inline: 0;
+  }
+
+  .case__hero-wrap :global(img) {
+    max-height: 88svh;
+    object-fit: cover;
+  }
+
+  /* Client words */
+  .case__voices {
+    margin-block-start: var(--section-gap);
+  }
+
+  /* ---------- Facts + story: 4 / 8 Swiss split ---------- */
+  .case__body-wrap {
+    display: grid;
+    gap: var(--s-12);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-6) var(--s-4);
+    align-content: start;
+  }
+
+  .facts__row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    padding-block-start: var(--s-3);
+    border-block-start: var(--rule) solid var(--line);
+  }
+
+  .facts__row:has(.facts__list) {
+    grid-column: 1 / -1;
+  }
+
+  .facts__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-4);
+    font-size: var(--t-secondary);
+  }
+
+  .case__body {
+    display: grid;
+    grid-template-columns: 1fr;
+    column-gap: var(--s-6);
+  }
+
+  .case__body :global(h2) {
+    font-size: var(--t-h3);
+    line-height: var(--lh-heading);
+    padding-block: var(--s-12) var(--s-4);
+  }
+
+  .case__body :global(h2:first-child) {
+    padding-block-start: 0;
+  }
+
+  /* Red square after section headings, like the PDF */
+  .case__body :global(h2)::after {
+    content: '';
+    display: inline-block;
+    width: 0.2em;
+    height: 0.2em;
+    margin-inline-start: 0.12em;
+    background-color: var(--accent);
+  }
+
+  .case__body :global(p),
+  .case__body :global(ul) {
+    max-width: var(--prose-max);
+    font-size: var(--t-h4);
+    line-height: var(--lh-body);
+  }
+
+  .case__body :global(p + p),
+  .case__body :global(p + ul),
+  .case__body :global(ul + p) {
+    margin-block-start: var(--s-4);
+  }
+
+  .case__body :global(ul) {
+    padding-inline-start: var(--s-6);
+  }
+
+  .case__body :global(li + li) {
+    margin-block-start: var(--s-2);
+  }
+
+  .case__body :global(strong) {
+    font-weight: var(--w-medium);
+  }
+
+  @media (min-width: 768px) {
+    .case__body-wrap {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .facts {
+      grid-column: 1 / span 4;
+      grid-template-columns: 1fr;
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + var(--s-8));
+    }
+    .case__body {
+      grid-column: 5 / -1;
+    }
+  }
+
+  /* ---------- Image sequence ---------- */
+  .seq {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s-4);
+  }
+
+  @media (min-width: 768px) {
+    .seq {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-6);
+    }
+    .seq__item--wide {
+      grid-column: 1 / -1;
+    }
+    /* A portrait with no partner: own row, centred, half width */
+    .seq__item--solo {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: calc(50% - var(--s-3));
+    }
+  }
+
+  /* Image chapters ("The mark", "Colour & type", …) */
+  .chapter + .chapter {
+    margin-block-start: var(--s-16);
+  }
+
+  .chapter__label {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin-block-end: var(--s-4);
+    padding-block-end: var(--s-3);
+    font-family: var(--f-body);
+    font-weight: var(--w-medium);
+    color: var(--fg);
+    border-block-end: var(--rule) solid var(--line);
+  }
+
+  .chapter__label::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background-color: var(--accent);
+  }
+
+  /* ---------- Next project ---------- */
+  .next {
+    padding-block: var(--section-gap);
+  }
+
+  .next__link {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: var(--s-4);
+    padding-block-start: var(--s-6);
+    border-block-start: var(--rule) solid var(--line);
+    text-decoration: none;
+  }
+
+  .next__label {
+    grid-column: 1 / -1;
+  }
+
+  .next__title {
+    font-family: var(--f-display);
+    font-weight: var(--w-display);
+    font-size: var(--t-h1);
+    line-height: var(--lh-display);
+  }
+
+  .next__link :global(.next__icon) {
+    width: 32px;
+    height: 32px;
+    stroke-width: 1.5;
+    color: var(--fg-2);
+  }
+
+  @media (hover: hover) {
+    .next__link:hover .next__title {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.12em;
+    }
+    .next__link:hover :global(.next__icon) {
+      color: var(--accent);
+    }
+  }
+</style>

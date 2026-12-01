@@ -1,0 +1,82 @@
+---
+/**
+ * The five-step framework from the portfolio PDF.
+ * TODO(copy): the PDF names the steps only. Add one line per step if wanted.
+ */
+import type { Lang } from '@/i18n/ui';
+import { t } from '@/i18n/utils';
+
+interface Props {
+  lang: Lang;
+  /** "row" = five columns from medium up; "list" = always stacked (for half-width columns) */
+  layout?: 'row' | 'list';
+}
+
+const { lang, layout = 'row' } = Astro.props;
+const tr = t(lang);
+const steps = [
+  tr('home.process.discovery'),
+  tr('home.process.research'),
+  tr('home.process.direction'),
+  tr('home.process.identity'),
+  tr('home.process.launch'),
+];
+---
+
+<ol class:list={['steps', `steps--${layout}`]} role="list">
+  {
+    steps.map((name, i) => (
+      <li class="step reveal">
+        <span class="step__num text-meta num">{String(i + 1).padStart(2, '0')}</span>
+        <h3 class="step__name">{name}</h3>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .steps {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .step {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-6);
+    padding-block: var(--s-6);
+    border-block-start: var(--rule) solid var(--line);
+  }
+
+  .step:last-child {
+    border-block-end: var(--rule) solid var(--line);
+  }
+
+  .step__num {
+    flex: none;
+    min-width: 2ch;
+  }
+
+  .step__name {
+    font-size: var(--t-h3);
+    line-height: var(--lh-heading);
+  }
+
+  @media (min-width: 768px) {
+    .steps--row {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .steps--row .step {
+      flex-direction: column;
+      gap: var(--s-16);
+      padding-block: var(--s-4) 0;
+      padding-inline-end: var(--s-4);
+    }
+    .steps--row .step:last-child {
+      border-block-end: 0;
+    }
+    .steps--list .step__name {
+      font-size: var(--t-h2);
+    }
+  }
+</style>

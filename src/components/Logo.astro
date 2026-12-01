@@ -1,0 +1,21 @@
+---
+/** Logo as <img>: the two SVG exports share class names, so they are not inlined. */
+interface Props {
+  variant?: 'light' | 'dark';
+  height?: number;
+  class?: string;
+}
+
+const { variant = 'light', height = 32, class: className } = Astro.props;
+// Source viewBox is 1080 × 274.21
+const width = Math.round((1080 / 274.21) * height);
+---
+
+<img
+  src={`/logo/logo-${variant}.svg`}
+  alt=""
+  width={width}
+  height={height}
+  class:list={['logo', className]}
+  decoding="async"
+/>

@@ -1,0 +1,67 @@
+---
+/**
+ * Route type: Portfolio index (page-patterns, marketing).
+ * Stack: title → checkerboard rows of every identity project → footer.
+ * Filters were removed on 2026-11-24: the site now shows visual identities
+ * only (identity + rebrand), so a type filter no longer does a job.
+ */
+import type { Lang } from '@/i18n/ui';
+import { t } from '@/i18n/utils';
+import { getWork } from '@/lib/work';
+import MetaRow from '@/components/MetaRow.astro';
+import Heading from '@/components/Heading.astro';
+import ProjectRows from '@/components/ProjectRows.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const tr = t(lang);
+const work = await getWork(lang);
+---
+
+<section class="work-index">
+  <div class="work-index__head">
+    <MetaRow lang={lang} />
+    <div class="work-index__title">
+      <Heading level={1} size="display">{tr('work.title')}</Heading>
+      <p class="work-index__count text-meta num">({work.length})</p>
+    </div>
+    <p class="work-index__lead">{tr('work.lead')}</p>
+  </div>
+  <div class="theme-light work-index__rows">
+    <ProjectRows entries={work} lang={lang} headingLevel={2} eagerFirst />
+  </div>
+</section>
+
+<style>
+  .work-index__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-8);
+    padding: var(--s-4) var(--gutter) var(--s-16);
+  }
+
+  .work-index__title {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-3);
+    padding-block-start: var(--s-12);
+  }
+
+  .work-index__count {
+    color: var(--fg-2);
+  }
+
+  .work-index__lead {
+    max-width: 48ch;
+    font-size: var(--t-h4);
+    line-height: var(--lh-body);
+    color: var(--fg-2);
+  }
+
+  .work-index__rows {
+    padding-block-end: var(--s-24);
+  }
+</style>

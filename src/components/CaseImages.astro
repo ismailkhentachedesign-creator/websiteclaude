@@ -1,0 +1,86 @@
+---
+/**
+ * Images placed inside a case study's text, e.g. right after "Challenge".
+ * Use it in MDX:
+ *
+ *   import CaseImages from '@/components/CaseImages.astro';
+ *   import before from '../../../assets/work/<slug>/challenge-01.jpg';
+ *
+ *   <CaseImages lang="en" images={[{ src: before, alt: '…', caption: '…' }]} />
+ *
+ * One image spans the column; two or more go two-up (wide images span).
+ * Clicking opens the same lightbox as the rest of the page.
+ */
+import type { ImageMetadata } from 'astro';
+import type { Lang } from '@/i18n/ui';
+import MediaButton from './MediaButton.astro';
+
+interface Item {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+}
+
+interface Props {
+  lang: Lang;
+  images: Item[];
+  /** "small" caps the block at ~480px — for logos and low-resolution "before" material */
+  size?: 'full' | 'small';
+}
+
+const { lang, images, size = 'full' } = Astro.props;
+const single = images.length === 1;
+---
+
+<div class:list={['case-images', { 'case-images--single': single, 'case-images--small': size === 'small' }]}>
+  {
+    images.map((im) => {
+      const wide = single || im.src.width / im.src.height >= 1.4;
+      return (
+        <figure class:list={['case-images__item', { 'case-images__item--wide': wide }]}>
+          <MediaButton
+            lang={lang}
+            src={im.src}
+            alt={im.alt}
+            widths={wide ? [480, 800, 1200] : [400, 640]}
+            sizes={wide ? '(min-width: 768px) 60vw, 100vw' : '(min-width: 768px) 30vw, 100vw'}
+          />
+          {im.caption && <figcaption class="case-images__caption text-secondary">{im.caption}</figcaption>}
+        </figure>
+      );
+    })
+  }
+</div>
+
+<style>
+  .case-images {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s-4);
+    margin-block: var(--s-8);
+  }
+
+  .case-images__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    margin: 0;
+  }
+
+  .case-images--small {
+    max-width: 480px;
+  }
+
+  .case-images__caption {
+    color: var(--fg-2);
+  }
+
+  @media (min-width: 768px) {
+    .case-images:not(.case-images--single) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .case-images__item--wide {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

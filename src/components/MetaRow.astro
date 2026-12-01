@@ -1,0 +1,30 @@
+---
+/** Small top meta row: what Ismail does, what he focuses on, where he works from */
+import type { Lang } from '@/i18n/ui';
+import { t } from '@/i18n/utils';
+
+interface Props {
+  lang: Lang;
+  items?: string[];
+}
+
+const { lang, items } = Astro.props;
+const tr = t(lang);
+const list = items ?? [tr('meta.discipline'), tr('meta.focus'), tr('meta.base')];
+---
+
+<ul class="meta-row text-meta" role="list">
+  {list.map((item) => <li class:list={{ num: /^\d+$/.test(item) }}>{item}</li>)}
+</ul>
+
+<style>
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--s-6);
+    row-gap: var(--s-1);
+    padding-block-end: var(--s-3);
+    border-block-end: var(--rule) solid var(--line);
+  }
+</style>

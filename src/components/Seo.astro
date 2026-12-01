@@ -1,0 +1,91 @@
+---
+import type { Lang } from '@/i18n/ui';
+import { contact } from '@/i18n/ui';
+import { localizePath } from '@/i18n/utils';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Language-neutral path, e.g. "/work". Defaults to the current URL. */
+  path?: string;
+  /** Path to a 1200×630 image, e.g. "/og/321-studio.jpg". */
+  image?: string;
+  noindex?: boolean;
+  /** Add Person / ProfessionalService structured data (home page). */
+  schema?: boolean;
+}
+
+const { lang, title, description, path, image = '/og/default.jpg', noindex = false, schema = false } = Astro.props;
+const neutral = path ?? Astro.url.pathname;
+const site = Astro.site ?? new URL(Astro.url.origin);
+const abs = (p: string) => new URL(p, site).href;
+
+const canonical = abs(localizePath(neutral, lang));
+const enUrl = abs(localizePath(neutral, 'en'));
+const arUrl = abs(localizePath(neutral, 'ar'));
+const ogImage = abs(image);
+const siteName = lang === 'ar' ? 'إسماعيل خنتاش' : 'Ismail Khentache';
+
+// Facts only — all supplied by Ismail (name, title, contact, socials).
+const jsonLd = schema
+  ? {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Person',
+          '@id': abs('/#person'),
+          name: 'Ismail Khentache',
+          jobTitle: 'Strategic Brand Designer',
+          email: `mailto:${contact.email}`,
+          url: abs('/'),
+          image: abs('/og/default.jpg'),
+          sameAs: [contact.instagram, contact.linkedin, contact.behance],
+        },
+        {
+          '@type': 'ProfessionalService',
+          name: 'Ismail Khentache — Strategic Brand Design',
+          url: abs('/'),
+          founder: { '@id': abs('/#person') },
+          email: contact.email,
+          telephone: contact.phoneDisplay.replace(/\s/g, ''),
+          areaServed: ['AE', 'SA', 'QA', 'KW', 'BH', 'OM'],
+          description,
+        },
+      ],
+    }
+  : null;
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex" />}
+
+{
+  !noindex && (
+    <>
+      <link rel="alternate" hreflang="en" href={enUrl} />
+      <link rel="alternate" hreflang="ar" href={arUrl} />
+      <link rel="alternate" hreflang="x-default" href={enUrl} />
+      <link rel="sitemap" href="/sitemap-index.xml" />
+    </>
+  )
+}
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content={lang === 'ar' ? 'ar_AE' : 'en_US'} />
+<meta property="og:locale:alternate" content={lang === 'ar' ? 'en_US' : 'ar_AE'} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}

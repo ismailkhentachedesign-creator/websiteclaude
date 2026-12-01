@@ -1,0 +1,267 @@
+---
+/**
+ * Route type: Blog post (page-patterns, marketing).
+ * Stack: back link + meta + title → article column (68ch) → more articles → footer.
+ */
+import { Picture } from 'astro:assets';
+import { render } from 'astro:content';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import type { Lang } from '@/i18n/ui';
+import { localizePath, t } from '@/i18n/utils';
+import { getPosts, postSlug, formatDate, readingMinutes, type Post } from '@/lib/blog';
+import Heading from '@/components/Heading.astro';
+
+interface Props {
+  lang: Lang;
+  post: Post;
+}
+
+const { lang, post } = Astro.props;
+const tr = t(lang);
+const d = post.data;
+const { Content } = await render(post);
+const more = (await getPosts(lang)).filter((p) => p.id !== post.id).slice(0, 2);
+---
+
+<article class="article">
+  <header class="container article__head">
+    <a href={localizePath('/blog', lang)} class="back-link">
+      <ArrowLeft class="flip-rtl" aria-hidden="true" />
+      {tr('blog.back')}
+    </a>
+    <p class="article__meta text-meta">
+      <time class="num" datetime={d.date.toISOString()}>{formatDate(d.date, lang)}</time>
+      <span><span class="num">{readingMinutes(post)}</span> {tr('blog.minutes')}</span>
+      {d.tags.map((tag) => <span>{tag}</span>)}
+    </p>
+    {d.draft && <p class="article__draft text-secondary">{tr('blog.draft')}</p>}
+    <Heading level={1} size="h1" class="article__title">{d.title}</Heading>
+    <p class="article__desc">{d.description}</p>
+  </header>
+
+  {
+    d.cover && (
+      <div class="container article__cover">
+        <Picture
+          src={d.cover}
+          alt={d.coverAlt ?? ''}
+          formats={['avif', 'webp']}
+          widths={[640, 960, 1280, 1920]}
+          sizes="(min-width: 1344px) 1280px, 100vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    )
+  }
+
+  <div class="container">
+    <div class="article__body">
+      <Content />
+    </div>
+  </div>
+
+  {
+    more.length > 0 && (
+      <nav class="container article__more" aria-labelledby="more-title">
+        <h2 id="more-title" class="text-meta">{tr('blog.more')}</h2>
+        <ul role="list">
+          {more.map((p) => (
+            <li>
+              <a href={localizePath(`/blog/${postSlug(p)}`, lang)} class="more__item">
+                <time class="text-meta num" datetime={p.data.date.toISOString()}>
+                  {formatDate(p.data.date, lang)}
+                </time>
+                <span class="more__title">{p.data.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+</article>
+
+<style>
+  .article {
+    padding-block-end: var(--section-gap);
+  }
+
+  .article__head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-6);
+    padding-block: var(--s-8) var(--s-12);
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: var(--hit);
+    font-size: var(--t-secondary);
+    font-weight: var(--w-medium);
+    color: var(--fg-2);
+    text-decoration: none;
+  }
+
+  .back-link :global(svg) {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.5;
+  }
+
+  @media (hover: hover) {
+    .back-link:hover {
+      color: var(--fg);
+    }
+  }
+
+  .article__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-6);
+    width: 100%;
+    padding-block-end: var(--s-3);
+    border-block-end: var(--rule) solid var(--line);
+  }
+
+  .article__draft {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding: var(--s-2) var(--s-3);
+    border: var(--rule) solid var(--line-input);
+  }
+
+  .article__draft::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background-color: var(--accent);
+  }
+
+  .article :global(.article__title) {
+    max-width: 22ch;
+  }
+
+  .article__desc {
+    max-width: 56ch;
+    font-size: var(--t-h4);
+    line-height: var(--lh-body);
+    color: var(--fg-2);
+  }
+
+  .article__cover {
+    margin-block-end: var(--s-12);
+  }
+
+  .article__cover :global(img) {
+    width: 100%;
+    height: auto;
+    border: var(--rule) solid var(--line);
+  }
+
+  /* Reading column 68ch (spacing / typography) */
+  .article__body {
+    max-width: var(--prose-max);
+    margin-inline: auto;
+    font-size: var(--t-h4);
+    line-height: var(--lh-body);
+  }
+
+  .article__body :global(h2) {
+    font-size: var(--t-h3);
+    line-height: var(--lh-heading);
+    margin-block: var(--s-12) var(--s-4);
+  }
+
+  .article__body :global(h2)::after {
+    content: '';
+    display: inline-block;
+    width: 0.2em;
+    height: 0.2em;
+    margin-inline-start: 0.12em;
+    background-color: var(--accent);
+  }
+
+  .article__body :global(p + p),
+  .article__body :global(p + ul),
+  .article__body :global(ul + p),
+  .article__body :global(p + blockquote),
+  .article__body :global(blockquote + p) {
+    margin-block-start: var(--s-4);
+  }
+
+  .article__body :global(ul),
+  .article__body :global(ol) {
+    padding-inline-start: var(--s-6);
+  }
+
+  .article__body :global(li + li) {
+    margin-block-start: var(--s-2);
+  }
+
+  .article__body :global(blockquote) {
+    margin-inline: 0;
+    padding-inline-start: var(--s-6);
+    border-inline-start: 2px solid var(--accent);
+    font-family: var(--f-display);
+    font-weight: var(--w-display);
+    font-size: var(--t-h3);
+    line-height: var(--lh-heading);
+  }
+
+  .article__body :global(code) {
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    font-size: 0.875em;
+    padding-inline: var(--s-1);
+    background-color: var(--surface);
+    border: var(--rule) solid var(--line);
+  }
+
+  .article__body :global(a) {
+    text-decoration: underline;
+    text-decoration-color: var(--line-input);
+  }
+
+  .article__body :global(strong) {
+    font-weight: var(--w-medium);
+  }
+
+  .article__more {
+    margin-block-start: var(--section-gap);
+  }
+
+  .article__more ul {
+    margin-block-start: var(--s-4);
+    background-color: var(--surface);
+    border: var(--rule) solid var(--line);
+  }
+
+  .article__more li + li {
+    border-block-start: var(--rule) solid var(--line);
+  }
+
+  .more__item {
+    display: grid;
+    gap: var(--s-1);
+    padding: var(--s-6);
+    text-decoration: none;
+  }
+
+  .more__title {
+    font-family: var(--f-display);
+    font-weight: var(--w-display);
+    font-size: var(--t-h3);
+    line-height: var(--lh-heading);
+  }
+
+  @media (hover: hover) {
+    .more__item:hover .more__title {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+    }
+  }
+</style>

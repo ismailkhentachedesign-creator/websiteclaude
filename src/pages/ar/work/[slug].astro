@@ -1,0 +1,22 @@
+---
+// Route type: Case study
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CaseView from '@/views/CaseView.astro';
+import { getWork, slugOf, type WorkEntry } from '@/lib/work';
+
+export async function getStaticPaths() {
+  const entries = await getWork('ar');
+  return entries.map((entry) => ({ params: { slug: slugOf(entry) }, props: { entry } }));
+}
+
+const { entry } = Astro.props as { entry: WorkEntry };
+---
+
+<BaseLayout
+  lang="ar"
+  title={`${entry.data.title} — دراسة حالة — إسماعيل خنتاش`}
+  description={entry.data.summary}
+  image={`/og/${slugOf(entry)}.jpg`}
+>
+  <CaseView lang="ar" entry={entry} />
+</BaseLayout>

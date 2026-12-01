@@ -1,0 +1,388 @@
+---
+/**
+ * Route type: Home / landing (page-patterns, marketing), after unanim.studio.
+ * Stack: full-bleed portrait hero with giant name → about statement (light)
+ *        → selected identities, checkerboard (light) → framework (dark)
+ *        → belief (dark) → from the blog (when posts exist) → footer CTA.
+ */
+import { Picture } from 'astro:assets';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import type { Lang } from '@/i18n/ui';
+import { localizePath, t } from '@/i18n/utils';
+import { getWork } from '@/lib/work';
+import { getPosts, postSlug, formatDate } from '@/lib/blog';
+import portrait from '@/assets/about/portrait.jpg';
+import ProofNumbers from '@/components/ProofNumbers.astro';
+import ProjectRows from '@/components/ProjectRows.astro';
+import ProcessSteps from '@/components/ProcessSteps.astro';
+import Testimonials from '@/components/Testimonials.astro';
+import { getTestimonials } from '@/lib/testimonials';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const tr = t(lang);
+const work = await getWork(lang);
+const featured = work.filter((e) => e.data.featured).slice(0, 4);
+const posts = (await getPosts(lang)).slice(0, 3);
+const voices = await getTestimonials();
+const nameLines = lang === 'ar' ? ['إسماعيل', 'خنتاش'] : ['Ismail', 'Khentache'];
+
+// Section index labels (01)…(06), skipping sections that are not rendered
+const order = ['about', 'work', voices.length ? 'voices' : null, 'framework', 'belief', posts.length ? 'journal' : null]
+  .filter(Boolean) as string[];
+const idx = (key: string) => `(${String(order.indexOf(key) + 1).padStart(2, '0')})`;
+---
+
+<!-- Hero: full-bleed black-and-white portrait, name as a wordmark -->
+<section class="hero" aria-labelledby="hero-name">
+  <Picture
+    src={portrait}
+    alt=""
+    formats={['avif', 'webp']}
+    widths={[640, 960, 1280, 1920, 2400]}
+    sizes="100vw"
+    loading="eager"
+    fetchpriority="high"
+    class="hero__img"
+  />
+  <div class="hero__content">
+    <div class="hero__intro">
+      <p class="hero__role text-secondary">{tr('site.title')}</p>
+      <p class="hero__tagline">{tr('site.tagline')}</p>
+    </div>
+    <h1 id="hero-name" class="hero__name">
+      <span>{nameLines[0]}</span>
+      <span>{nameLines[1]}<span class="hero__mark" aria-hidden="true"></span></span>
+    </h1>
+  </div>
+</section>
+
+<!-- About statement -->
+<section class="theme-light statement" aria-labelledby="about-label">
+  <div class="split">
+    <div class="split__aside">
+      <h2 id="about-label" class="index-label text-meta"><span class="num">{idx('about')}</span> {tr('home.index.about')}</h2>
+    </div>
+    <div class="split__main">
+      <p class="statement__lead reveal">{tr('home.positioning')}</p>
+      <div class="statement__body">
+        <p>{tr('about.p2')}</p>
+        <a href={localizePath('/about', lang)} class="text-link">
+          {tr('home.about.more')}
+          <ArrowRight class="text-link__icon flip-rtl" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="statement__proof">
+    <h3 class="visually-hidden">{tr('home.proof.title')}</h3>
+    <ProofNumbers lang={lang} />
+  </div>
+</section>
+
+<!-- Selected identities -->
+<section class="theme-light work" aria-labelledby="work-label">
+  <div class="index-row">
+    <h2 id="work-label" class="index-label text-meta"><span class="num">{idx('work')}</span> {tr('home.index.work')}</h2>
+    <a href={localizePath('/work', lang)} class="text-link">
+      {tr('home.work.all')} <span class="num">({work.length})</span>
+      <ArrowRight class="text-link__icon flip-rtl" aria-hidden="true" />
+    </a>
+  </div>
+  <ProjectRows entries={featured} lang={lang} />
+</section>
+
+<!-- Client words (hidden on the live site until real testimonials exist) -->
+{
+  voices.length > 0 && (
+    <section class="theme-light voices-section" aria-labelledby="voices-label">
+      <div class="index-row">
+        <h2 id="voices-label" class="index-label text-meta">
+          <span class="num">{idx('voices')}</span> {tr('home.index.voices')}
+        </h2>
+      </div>
+      <Testimonials lang={lang} items={voices} />
+    </section>
+  )
+}
+
+<!-- Framework --><section class="framework" aria-labelledby="framework-label">
+  <div class="split">
+    <div class="split__aside">
+      <h2 id="framework-label" class="index-label text-meta"><span class="num">{idx('framework')}</span> {tr('home.index.framework')}</h2>
+    </div>
+    <div class="split__main">
+      <ProcessSteps lang={lang} layout="list" />
+    </div>
+  </div>
+</section>
+
+<!-- Belief -->
+<section class="belief" aria-labelledby="belief-label">
+  <div class="split">
+    <div class="split__aside">
+      <h2 id="belief-label" class="index-label text-meta"><span class="num">{idx('belief')}</span> {tr('home.belief.label')}</h2>
+    </div>
+    <div class="split__main">
+      <p class="belief__text reveal">{tr('home.belief.text')}</p>
+    </div>
+  </div>
+</section>
+
+<!-- From the blog (only once articles exist) -->
+{
+  posts.length > 0 && (
+    <section class="theme-light journal" aria-labelledby="journal-label">
+      <div class="index-row">
+        <h2 id="journal-label" class="index-label text-meta">
+          <span class="num">{idx('journal')}</span> {tr('home.journal')}
+        </h2>
+        <a href={localizePath('/blog', lang)} class="text-link">
+          {tr('blog.back')}
+          <ArrowRight class="text-link__icon flip-rtl" aria-hidden="true" />
+        </a>
+      </div>
+      <ul role="list" class="journal__list">
+        {posts.map((p) => (
+          <li>
+            <a href={localizePath(`/blog/${postSlug(p)}`, lang)} class="journal__item">
+              <time class="text-meta num" datetime={p.data.date.toISOString()}>
+                {formatDate(p.data.date, lang)}
+              </time>
+              <h3 class="journal__title">{p.data.title}</h3>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    min-height: max(560px, 100svh);
+    overflow: hidden;
+    background-color: var(--raw-black);
+    color: var(--raw-white);
+  }
+
+  .hero :global(.hero__img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+    filter: grayscale(1) brightness(0.72);
+  }
+
+  .hero__content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--s-8);
+    min-height: inherit;
+    padding: calc(var(--header-h) + var(--s-8)) var(--gutter) calc(var(--s-16) + var(--s-8));
+  }
+
+  .hero__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    max-width: 32ch;
+  }
+
+  .hero__role {
+    color: var(--raw-white);
+  }
+
+  .hero__tagline {
+    font-size: var(--t-h4);
+    line-height: var(--lh-sub);
+    color: var(--raw-white);
+  }
+
+  /* Giant name: wordmark exception in .ux-profile.md */
+  .hero__name {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--t-giant);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+
+  :global(:root:lang(ar)) .hero__name {
+    line-height: 1.1;
+    letter-spacing: 0;
+  }
+
+  .hero__mark {
+    display: inline-block;
+    width: 0.14em;
+    height: 0.14em;
+    margin-inline-start: 0.06em;
+    background-color: var(--accent);
+  }
+
+  @media (min-width: 768px) {
+    .hero__content {
+      padding-block-end: var(--s-24);
+    }
+    /* Intro sits under the top bar, clear of the giant name in both scripts */
+    .hero__intro {
+      position: absolute;
+      inset-block-start: calc(var(--header-h) + var(--s-16));
+      inset-inline-start: 50%;
+    }
+  }
+
+  /* ---------- Shared: split layout + index labels ---------- */
+  .split {
+    display: grid;
+    gap: var(--s-6);
+    padding: var(--s-24) var(--gutter);
+  }
+
+  .index-label {
+    display: flex;
+    gap: var(--s-2);
+    font-family: var(--f-body);
+    font-weight: var(--w-medium);
+    color: var(--fg);
+  }
+
+  .index-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: var(--s-16) var(--gutter) var(--s-6);
+  }
+
+  @media (min-width: 768px) {
+    .split {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--s-6);
+      padding-block: var(--s-32);
+    }
+  }
+
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: var(--hit);
+    font-size: var(--t-body);
+    font-weight: var(--w-medium);
+    text-decoration: underline;
+    text-decoration-color: var(--line-input);
+    text-underline-offset: 0.2em;
+  }
+
+  .text-link :global(.text-link__icon) {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.5;
+  }
+
+  @media (hover: hover) {
+    .text-link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* ---------- Statement ---------- */
+  .statement__lead {
+    font-family: var(--f-display);
+    font-weight: var(--w-display);
+    font-size: var(--t-h1);
+    line-height: var(--lh-heading);
+    letter-spacing: var(--tracking-display);
+    text-wrap: pretty;
+  }
+  /* Editorial first-line indent only where the column is wide enough;
+     on phones it leaves one word stranded on the first line. */
+  @media (min-width: 768px) {
+    .statement__lead {
+      text-indent: 18%;
+    }
+  }
+
+  .statement__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-4);
+    max-width: 44ch;
+    margin-block-start: var(--s-12);
+    color: var(--fg-2);
+  }
+
+  .statement__proof {
+    padding: 0 var(--gutter) var(--s-24);
+  }
+
+  /* ---------- Work ---------- */
+  .work {
+    padding-block-end: var(--s-24);
+  }
+
+  /* ---------- Framework + belief (dark) ---------- */
+  .framework {
+    border-block-end: var(--rule) solid var(--line);
+  }
+
+  .belief__text {
+    max-width: 18ch;
+    font-family: var(--f-display);
+    font-weight: var(--w-display);
+    font-size: var(--t-h1);
+    line-height: var(--lh-heading);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+
+  /* ---------- Journal ---------- */
+  .journal {
+    padding-block-end: var(--s-24);
+  }
+
+  .journal__list {
+    margin: 0 var(--gutter);
+    border-block-start: var(--rule) solid var(--line);
+  }
+
+  .journal__item {
+    display: grid;
+    gap: var(--s-2);
+    padding-block: var(--s-6);
+    border-block-end: var(--rule) solid var(--line);
+    text-decoration: none;
+  }
+
+  .journal__title {
+    font-size: var(--t-h3);
+  }
+
+  @media (min-width: 768px) {
+    .journal__item {
+      grid-template-columns: 1fr 1fr;
+      align-items: baseline;
+    }
+  }
+
+  @media (hover: hover) {
+    .journal__item:hover .journal__title {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+    }
+  }
+</style>

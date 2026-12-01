@@ -1,0 +1,77 @@
+---
+/** Four proof numbers (figures supplied by Ismail — not invented). */
+import type { Lang } from '@/i18n/ui';
+import { t } from '@/i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const tr = t(lang);
+const items = [
+  { value: 7, label: tr('home.proof.years') },
+  { value: 39, label: tr('home.proof.projects') },
+  { value: 7, label: tr('home.proof.industries') },
+  { value: 10, label: tr('home.proof.countries') },
+];
+---
+
+<dl class="proof">
+  {
+    items.map((i) => (
+      <div class="proof__item reveal">
+        <dt class="proof__label">{i.label}</dt>
+        <dd class="proof__value num" dir="ltr">
+          {i.value}
+          <span class="proof__plus">+</span>
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .proof {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s-4);
+    row-gap: var(--s-8);
+  }
+
+  .proof__item {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--s-2);
+    padding-block-start: var(--s-4);
+    border-block-start: var(--rule) solid var(--line);
+  }
+
+  .proof__value {
+    font-size: var(--t-display);
+    font-weight: var(--w-medium);
+    line-height: var(--lh-display);
+    letter-spacing: -0.02em;
+    text-align: start;
+  }
+
+  :global([dir='rtl']) .proof__value {
+    text-align: end;
+  }
+
+  .proof__plus {
+    color: var(--accent);
+  }
+
+  .proof__label {
+    font-size: var(--t-secondary);
+    color: var(--fg-2);
+  }
+
+  @media (min-width: 768px) {
+    .proof {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+  }
+</style>

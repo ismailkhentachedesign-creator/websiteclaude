@@ -1,0 +1,58 @@
+---
+// Error route: nav → one section → footer. Bilingual because a static host
+// serves a single 404.html for every path.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Heading from '@/components/Heading.astro';
+import Button from '@/components/Button.astro';
+import { ui } from '@/i18n/ui';
+---
+
+<BaseLayout lang="en" title="Page not found — Ismail Khentache" description="This page could not be found." noindex>
+  <section class="section nf">
+    <div class="container nf__grid">
+      <div class="nf__block stack" style="--stack-gap: var(--s-6)">
+        <p class="text-meta num">404</p>
+        <Heading level={1} size="h1">{ui.en['404.title']}</Heading>
+        <p class="muted">{ui.en['404.body']}</p>
+        <Button href="/" variant="secondary" arrow>{ui.en['404.home']}</Button>
+      </div>
+      <div class="nf__block stack" lang="ar" dir="rtl" style="--stack-gap: var(--s-6)">
+        <p class="text-meta num">404</p>
+        <h2 class="heading heading--h1">
+          {ui.ar['404.title']}<span class="heading__mark" aria-hidden="true"></span>
+        </h2>
+        <p class="muted">{ui.ar['404.body']}</p>
+        <Button href="/ar" variant="secondary" arrow>{ui.ar['404.home']}</Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf__grid {
+    display: grid;
+    gap: var(--s-16);
+  }
+  .nf__block[lang='ar'] {
+    font-family: var(--f-arabic);
+    line-height: var(--lh-body-ar);
+  }
+  .nf__block[lang='ar'] .heading {
+    font-size: var(--t-h1);
+    line-height: var(--lh-display);
+    letter-spacing: 0;
+  }
+  .heading__mark {
+    display: inline-block;
+    width: 0.2em;
+    height: 0.2em;
+    margin-inline-start: 0.12em;
+    background-color: var(--accent);
+  }
+  @media (min-width: 768px) {
+    .nf__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s-6);
+    }
+  }
+</style>

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# TODO(domain): update when the production domain is known (PLAN.md D6)
+Sitemap: https://todo-domain.example/sitemap-index.xml

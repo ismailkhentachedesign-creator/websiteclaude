@@ -1,0 +1,239 @@
+---
+/**
+ * View-only image overlay (surfaces: modal, Esc closes, focus restored).
+ * Triggers: every [data-lb] element on the page (see MediaButton), taken in
+ * reading order — so images between text sections page in the right order.
+ * Prev / next / close are square icon buttons with tooltips (icon-buttons).
+ * Arrow keys move between images (mirrored in RTL). Image stage has a fixed
+ * size, so changing image never shifts layout; a "Loading image…" status
+ * appears only if the image takes longer than 100ms (loaders).
+ */
+import ChevronLeft from '@lucide/astro/icons/chevron-left';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import X from '@lucide/astro/icons/x';
+import type { Lang } from '@/i18n/ui';
+import { t } from '@/i18n/utils';
+import IconButton from './IconButton.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const tr = t(lang);
+// Arrow keys are mirrored in RTL, so the shortcut hints are too
+const prevKey = lang === 'ar' ? '→' : '←';
+const nextKey = lang === 'ar' ? '←' : '→';
+---
+
+<dialog class="lightbox" aria-labelledby="lb-title" data-lightbox>
+  <h2 id="lb-title" class="visually-hidden">{tr('lightbox.title')}</h2>
+
+  <div class="lb__bar">
+    <p class="lb__count text-meta" aria-live="polite" data-lb-count></p>
+    <IconButton label={tr('lightbox.close')} shortcut="Esc" data-lb-close>
+      <X aria-hidden="true" />
+    </IconButton>
+  </div>
+
+  <figure class="lb__stage">
+    <img class="lb__img" alt="" data-lb-img decoding="async" />
+    <figcaption class="lb__caption text-secondary">
+      <span data-lb-caption dir="auto"></span>
+      <span class="lb__status" data-lb-status hidden>{tr('lightbox.loading')}</span>
+    </figcaption>
+  </figure>
+
+  <div class="lb__nav">
+    <IconButton label={tr('lightbox.prev')} shortcut={prevKey} tooltipPlacement="above" data-lb-prev>
+      <ChevronLeft class="flip-rtl" aria-hidden="true" />
+    </IconButton>
+    <IconButton label={tr('lightbox.next')} shortcut={nextKey} tooltipPlacement="above" data-lb-next>
+      <ChevronRight class="flip-rtl" aria-hidden="true" />
+    </IconButton>
+  </div>
+</dialog>
+
+<script is:inline define:vars={{ ofWord: tr('case.of'), openWord: tr('case.open') }}>
+  (() => {
+    const dialog = document.querySelector('[data-lightbox]');
+    const triggers = [...document.querySelectorAll('[data-lb]')];
+    if (!dialog || !triggers.length) return;
+    const items = triggers.map((el) => ({
+      src: el.dataset.lbSrc,
+      alt: el.dataset.lbAlt || '',
+      width: Number(el.dataset.lbW),
+      height: Number(el.dataset.lbH),
+    }));
+    // Name each trigger with its position: "Open image 3 of 9: …"
+    triggers.forEach((el, i) =>
+      el.setAttribute('aria-label', `${openWord} ${i + 1} ${ofWord} ${items.length}: ${items[i].alt}`),
+    );
+    const img = dialog.querySelector('[data-lb-img]');
+    const caption = dialog.querySelector('[data-lb-caption]');
+    const status = dialog.querySelector('[data-lb-status]');
+    const counter = dialog.querySelector('[data-lb-count]');
+    const closeBtn = dialog.querySelector('[data-lb-close]');
+    const prevBtn = dialog.querySelector('[data-lb-prev]');
+    const nextBtn = dialog.querySelector('[data-lb-next]');
+    const rtl = document.documentElement.dir === 'rtl';
+    let index = 0;
+    let trigger = null;
+    let loadTimer = 0;
+
+    function show(i) {
+      index = (i + items.length) % items.length;
+      const it = items[index];
+      clearTimeout(loadTimer);
+      status.hidden = true;
+      img.classList.remove('is-loaded');
+      loadTimer = setTimeout(() => (status.hidden = false), 100);
+      img.onload = () => {
+        clearTimeout(loadTimer);
+        status.hidden = true;
+        img.classList.add('is-loaded');
+      };
+      img.width = it.width;
+      img.height = it.height;
+      img.alt = it.alt;
+      img.src = it.src;
+      caption.textContent = it.alt;
+      counter.textContent = `${index + 1} ${ofWord} ${items.length}`;
+    }
+
+    triggers.forEach((el, i) => {
+      el.addEventListener('click', () => {
+        trigger = el;
+        el.focus(); // Safari does not focus buttons on click; native restore needs it
+        show(i);
+        dialog.showModal();
+        closeBtn.focus();
+      });
+    });
+
+    closeBtn.addEventListener('click', () => dialog.close());
+    prevBtn.addEventListener('click', () => show(index - 1));
+    nextBtn.addEventListener('click', () => show(index + 1));
+
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        show(index + (rtl ? -1 : 1));
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        show(index + (rtl ? 1 : -1));
+      }
+    });
+
+    // Click on the dark area (not the image or controls) closes.
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog || e.target.classList?.contains('lb__stage')) dialog.close();
+    });
+
+    dialog.addEventListener('close', () => {
+      clearTimeout(loadTimer);
+      const el = trigger;
+      trigger = null;
+      // After the browser's own focus restore has run
+      setTimeout(() => el?.focus(), 0);
+    });
+  })();
+</script>
+
+<style>
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: var(--s-2) var(--gutter) var(--s-4);
+    border: 0;
+    background-color: var(--raw-black);
+    color: var(--raw-white);
+    opacity: 0;
+    transition:
+      opacity var(--motion-150) var(--ease-in),
+      overlay var(--motion-150) allow-discrete,
+      display var(--motion-150) allow-discrete;
+  }
+
+  .lightbox[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: var(--s-2);
+    opacity: 1;
+    transition-duration: var(--motion-200);
+    transition-timing-function: var(--ease-out);
+  }
+
+  @starting-style {
+    .lightbox[open] {
+      opacity: 0;
+    }
+  }
+
+  .lightbox::backdrop {
+    background: var(--raw-black);
+  }
+
+  .lb__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .lb__stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-3);
+    min-height: 0;
+  }
+
+  .lb__img {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    max-height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity var(--motion-150) var(--ease-out);
+  }
+
+  .lb__img.is-loaded {
+    opacity: 1;
+  }
+
+  .lb__caption {
+    flex: none;
+    display: flex;
+    gap: var(--s-4);
+    max-width: 72ch;
+    text-align: center;
+    color: var(--raw-grey);
+  }
+
+  .lb__status[hidden] {
+    display: none;
+  }
+
+  .lb__nav {
+    display: flex;
+    justify-content: center;
+    gap: var(--s-4);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lightbox,
+    .lightbox[open],
+    .lb__img {
+      transition: none;
+    }
+  }
+</style>

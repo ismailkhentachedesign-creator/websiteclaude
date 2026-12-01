@@ -1,0 +1,202 @@
+---
+/**
+ * Route type: Blog index (page-patterns, marketing).
+ * Stack: title → article list (L1 panel + hairlines) → footer.
+ * Zero published posts → first-use empty state inside the same frame.
+ * (Search / filters / pagination are left out until there are enough
+ *  articles to need them.)
+ */
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import type { Lang } from '@/i18n/ui';
+import { localizePath, t } from '@/i18n/utils';
+import { getPosts, postSlug, formatDate, readingMinutes } from '@/lib/blog';
+import MetaRow from '@/components/MetaRow.astro';
+import Heading from '@/components/Heading.astro';
+import Button from '@/components/Button.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const tr = t(lang);
+const posts = await getPosts(lang);
+---
+
+<section class="blog">
+  <div class="container">
+    <MetaRow lang={lang} />
+    <header class="blog__head">
+      <Heading level={1} size="display">{tr('blog.title')}</Heading>
+      <p class="blog__lead">{tr('blog.lead')}</p>
+    </header>
+
+    <div class="blog__panel">
+      {
+        posts.length > 0 ? (
+          <ol role="list" class="posts">
+            {posts.map((p) => (
+              <li>
+                <a href={localizePath(`/blog/${postSlug(p)}`, lang)} class="post">
+                  <p class="post__meta text-meta">
+                    <time class="num" datetime={p.data.date.toISOString()}>
+                      {formatDate(p.data.date, lang)}
+                    </time>
+                    <span>
+                      <span class="num">{readingMinutes(p)}</span> {tr('blog.minutes')}
+                    </span>
+                    {p.data.draft && <span class="post__draft">{tr('blog.draft')}</span>}
+                  </p>
+                  <h2 class="post__title">
+                    <span>{p.data.title}</span>
+                    <ArrowUpRight class="post__icon flip-rtl" aria-hidden="true" />
+                  </h2>
+                  <p class="post__desc">{p.data.description}</p>
+                </a>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div class="blog-empty">
+            <h2 class="blog-empty__title">{tr('blog.empty.title')}</h2>
+            <p class="blog-empty__body">{tr('blog.empty.body')}</p>
+            <div class="blog-empty__actions">
+              <Button href={localizePath('/contact', lang)} arrow>
+                {tr('cta.start')}
+              </Button>
+              <Button href={localizePath('/work', lang)} variant="secondary">
+                {tr('blog.empty.work')}
+              </Button>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .blog {
+    padding-block: var(--s-4) var(--section-gap);
+  }
+
+  .blog__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-6);
+    padding-block: var(--s-16) var(--s-12);
+  }
+
+  .blog__lead {
+    max-width: 48ch;
+    font-size: var(--t-h4);
+    line-height: var(--lh-body);
+    color: var(--fg-2);
+  }
+
+  /* L1 panel: list frame stays even when empty (page-patterns, colour-palette) */
+  .blog__panel {
+    background-color: var(--surface);
+    border: var(--rule) solid var(--line);
+  }
+
+  .posts {
+    margin: 0;
+    padding: 0;
+  }
+
+  .posts li + li {
+    border-block-start: var(--rule) solid var(--line);
+  }
+
+  .post {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-6);
+    text-decoration: none;
+  }
+
+  .post__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-4);
+  }
+
+  .post__draft {
+    color: var(--fg);
+  }
+
+  .post__draft::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-inline-end: var(--s-2);
+    background-color: var(--accent);
+  }
+
+  .post__title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+    font-size: var(--t-h2);
+  }
+
+  .post__title :global(.post__icon) {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.5;
+    color: var(--fg-2);
+  }
+
+  .post__desc {
+    max-width: 60ch;
+    color: var(--fg-2);
+  }
+
+  @media (min-width: 768px) {
+    .post {
+      padding: var(--s-8);
+    }
+  }
+
+  @media (hover: hover) {
+    .post:hover .post__title span {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.12em;
+    }
+    .post:hover :global(.post__icon) {
+      color: var(--accent);
+    }
+  }
+
+  /* First-use empty: header + value sentence + primary action */
+  .blog-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--s-4);
+    min-height: 360px;
+    padding: var(--s-8);
+  }
+
+  .blog-empty__title {
+    font-size: var(--t-h3);
+  }
+
+  .blog-empty__body {
+    max-width: 52ch;
+    color: var(--fg-2);
+  }
+
+  .blog-empty__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+    margin-block-start: var(--s-4);
+  }
+</style>

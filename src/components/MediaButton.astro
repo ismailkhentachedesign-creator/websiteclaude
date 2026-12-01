@@ -1,0 +1,85 @@
+---
+/**
+ * An image that opens the page lightbox. The lightbox collects every
+ * [data-lb] element in reading order, so images can sit anywhere in a case
+ * study (hero, between sections, final sequence) and still page in order.
+ * The image box reserves its size on the surface colour (loaders).
+ */
+import { Picture, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Lang } from '@/i18n/ui';
+import { t } from '@/i18n/utils';
+
+interface Props {
+  lang: Lang;
+  src: ImageMetadata;
+  alt: string;
+  widths: number[];
+  sizes: string;
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high';
+  class?: string;
+}
+
+const { lang, src, alt, widths, sizes, loading = 'lazy', fetchpriority, class: className } = Astro.props;
+const tr = t(lang);
+// One large WebP for the lightbox
+const full = await getImage({ src, width: Math.min(src.width, 2400), format: 'webp' });
+const fw = Number(full.attributes.width ?? src.width);
+const fh = Number(full.attributes.height ?? Math.round((src.height / src.width) * fw));
+---
+
+<button
+  type="button"
+  class:list={['media-btn', className]}
+  aria-label={`${tr('case.open')}: ${alt}`}
+  data-lb
+  data-lb-src={full.src}
+  data-lb-alt={alt}
+  data-lb-w={fw}
+  data-lb-h={fh}
+>
+  <Picture
+    src={src}
+    alt={alt}
+    formats={['avif', 'webp']}
+    widths={widths}
+    sizes={sizes}
+    loading={loading}
+    fetchpriority={fetchpriority}
+  />
+</button>
+
+<style>
+  .media-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    background-color: var(--surface);
+    border: var(--rule) solid var(--line);
+    cursor: zoom-in;
+  }
+
+  .media-btn :global(picture),
+  .media-btn :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .media-btn :global(img) {
+    transition: opacity var(--motion-200) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .media-btn:hover :global(img) {
+      opacity: 0.9;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .media-btn :global(img) {
+      transition: none;
+    }
+  }
+</style>

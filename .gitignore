@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+.netlify/
+.env
+.env.*
+.DS_Store
+
+# Source material that the site does not use (large raw files, kept on this computer only)
+/Website/
+/assets/
+/.claude/
+/release/
+# A separate, empty repository GitHub Desktop created earlier (not part of this site)
+/Ismail website

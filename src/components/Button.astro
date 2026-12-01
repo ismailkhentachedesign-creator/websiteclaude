@@ -1,0 +1,77 @@
+---
+/**
+ * Labelled button or link. Verb-first label always (verbs skill).
+ * primary  = deep red fill (#D41920, white label 4.8:1)
+ * secondary = outlined, neutral
+ */
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'secondary';
+  type?: 'button' | 'submit';
+  arrow?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { href, variant = 'primary', type = 'button', arrow = false, class: className, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+  href={href}
+  type={href ? undefined : type}
+  class:list={['btn', `btn--${variant}`, className]}
+  {...rest}
+>
+  <span class="btn__label"><slot /></span>
+  {arrow && <ArrowRight class="btn__icon flip-rtl" aria-hidden="true" />}
+</Tag>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-3);
+    min-height: var(--hit-primary);
+    padding-inline: var(--s-6);
+    border: var(--rule) solid transparent;
+    border-radius: var(--radius);
+    font-family: var(--f-body);
+    font-size: var(--t-body);
+    font-weight: var(--w-medium);
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    /* Hover changes colour instantly: motion skill allows only transform/opacity */
+  }
+
+  .btn--primary {
+    background-color: var(--accent-fill);
+    color: var(--on-accent);
+  }
+
+  .btn--secondary {
+    background-color: transparent;
+    color: var(--fg);
+    border-color: var(--line-input);
+  }
+
+  .btn__icon {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.5;
+    flex: none;
+  }
+
+  @media (hover: hover) {
+    .btn--primary:hover {
+      background-color: #b8141a; /* one step deeper, white label 6.0:1 */
+    }
+    .btn--secondary:hover {
+      border-color: var(--fg);
+    }
+  }
+</style>

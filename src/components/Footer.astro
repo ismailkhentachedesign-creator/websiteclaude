@@ -1,0 +1,183 @@
+---
+/**
+ * Footer, after unanim.studio: CTA band → link columns → giant name
+ * wordmark → copyright. Always on the black canvas.
+ */
+import type { Lang } from '@/i18n/ui';
+import { contact } from '@/i18n/ui';
+import { localizePath, t } from '@/i18n/utils';
+import Heading from './Heading.astro';
+import Button from './Button.astro';
+
+interface Props {
+  lang: Lang;
+  cta?: boolean;
+}
+
+const { lang, cta = true } = Astro.props;
+const tr = t(lang);
+const pages = [
+  { path: '/', label: tr('nav.home') },
+  { path: '/work', label: tr('nav.work') },
+  { path: '/about', label: tr('nav.about') },
+  { path: '/blog', label: tr('nav.blog') },
+  { path: '/contact', label: tr('nav.contact') },
+];
+const social = [
+  { label: 'Instagram', href: contact.instagram },
+  { label: 'LinkedIn', href: contact.linkedin },
+  { label: 'Behance', href: contact.behance },
+];
+const nameLines = lang === 'ar' ? ['إسماعيل', 'خنتاش'] : ['Ismail', 'Khentache'];
+---
+
+<footer class="site-footer">
+  {
+    cta && (
+      <div class="footer__cta">
+        <Heading level={2} size="h1">
+          {tr('footer.cta')}
+        </Heading>
+        <Button href={localizePath('/contact', lang)} arrow>
+          {tr('cta.start')}
+        </Button>
+      </div>
+    )
+  }
+
+  <div class="footer__grid">
+    <div class="footer__col">
+      <h2 class="footer__label text-meta">{tr('nav.label')}</h2>
+      <ul role="list">
+        {pages.map((p) => <li><a href={localizePath(p.path, lang)}>{p.label}</a></li>)}
+      </ul>
+    </div>
+    <div class="footer__col">
+      <h2 class="footer__label text-meta">{tr('footer.contact')}</h2>
+      <ul role="list">
+        <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+        <li>
+          <a href={contact.whatsapp} rel="noopener" target="_blank">
+            {tr('footer.whatsapp')} <span class="num" dir="ltr">{contact.phoneDisplay}</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="footer__col">
+      <h2 class="footer__label text-meta">{tr('footer.social')}</h2>
+      <ul role="list">
+        {social.map((s) => <li><a href={s.href} rel="noopener" target="_blank" lang="en">{s.label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+
+  <p class="footer__wordmark" aria-hidden="true">
+    {nameLines[0]}<br />{nameLines[1]}<span class="footer__mark"></span>
+  </p>
+
+  <p class="footer__legal text-meta">
+    <span class="num">©&nbsp;2026</span>{' '}{tr('site.name')}. {tr('footer.rights')}
+  </p>
+</footer>
+
+<style>
+  .site-footer {
+    --bg: var(--raw-black);
+    --fg: var(--raw-white);
+    --fg-2: var(--raw-grey);
+    --line: var(--raw-hairline);
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--raw-black);
+    color: var(--raw-white);
+    padding: var(--s-24) var(--gutter) calc(var(--s-24) + var(--s-8));
+  }
+
+  .footer__cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-8);
+    padding-block-end: var(--s-16);
+    border-block-end: var(--rule) solid var(--line);
+  }
+
+  .footer__cta :global(.heading) {
+    max-width: 16ch;
+  }
+
+  .footer__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s-8);
+    padding-block: var(--s-12);
+  }
+
+  .footer__label {
+    font-family: var(--f-body);
+    font-weight: var(--w-regular);
+    margin-block-end: var(--s-2);
+  }
+
+  .footer__col a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: var(--hit);
+    min-width: var(--hit);
+    font-size: var(--t-body);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  @media (hover: hover) {
+    .footer__col a:hover {
+      text-decoration: underline;
+    }
+  }
+
+  /* Giant wordmark — logo, not text hierarchy (aria-hidden; name is in the logo link) */
+  .footer__wordmark {
+    margin-block-start: var(--s-8);
+    font-family: var(--f-display);
+    font-weight: var(--w-display);
+    font-size: var(--t-giant);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+
+  :global(:root:lang(ar)) .footer__wordmark {
+    line-height: 1.1;
+    letter-spacing: 0;
+  }
+
+  .footer__mark {
+    display: inline-block;
+    width: 0.14em;
+    height: 0.14em;
+    margin-inline-start: 0.06em;
+    background-color: var(--accent);
+  }
+
+  .footer__legal {
+    margin-block-start: var(--s-8);
+    padding-block-start: var(--s-4);
+    border-block-start: var(--rule) solid var(--line);
+  }
+
+  @media (min-width: 768px) {
+    .footer__cta {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .footer__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .footer__col {
+      grid-column: span 4;
+    }
+  }
+</style>

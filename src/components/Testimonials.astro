@@ -1,0 +1,177 @@
+---
+/**
+ * Client testimonials. Renders nothing when there are no entries, so the
+ * live site never shows an empty or placeholder block. Placeholders
+ * (draft: true) are visible in `npm run dev` with a clear label.
+ */
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import type { Lang } from '@/i18n/ui';
+import { localizePath, t } from '@/i18n/utils';
+import { localized, type Testimonial } from '@/lib/testimonials';
+
+interface Props {
+  lang: Lang;
+  items: Testimonial[];
+  /** Show the "View the project" link (off on the project's own page). */
+  linkProject?: boolean;
+  headingLevel?: 2 | 3;
+}
+
+const { lang, items, linkProject = true } = Astro.props;
+const tr = t(lang);
+---
+
+{
+  items.length > 0 && (
+    <ul role="list" class:list={['voices', { 'voices--single': items.length === 1 }]}>
+      {items.map((item) => {
+        const q = localized(item.data.quote, lang);
+        const role = localized(item.data.role, lang);
+        return (
+          <li class="voice reveal">
+            <figure>
+              {item.data.draft && <p class="voice__placeholder text-meta">{tr('testimonial.placeholder')}</p>}
+              <blockquote class="voice__quote" {...q.attrs}>
+                <p>{q.text}</p>
+              </blockquote>
+              <figcaption class="voice__by">
+                <span class="voice__name">{item.data.name}</span>
+                <span class="voice__role text-secondary" {...role.attrs}>
+                  {role.text}
+                </span>
+              </figcaption>
+            </figure>
+            {linkProject && (
+              <a href={localizePath(`/work/${item.data.project}`, lang)} class="voice__link">
+                {tr('testimonial.project')}
+                <ArrowRight class="flip-rtl" aria-hidden="true" />
+              </a>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  )
+}
+
+<style>
+  .voices {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin: 0;
+    padding: 0;
+    border-block-start: var(--rule) solid var(--line);
+  }
+
+  .voice {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--s-6);
+    padding: var(--s-8) var(--gutter);
+    border-block-end: var(--rule) solid var(--line);
+  }
+
+  .voice figure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-6);
+    margin: 0;
+  }
+
+  .voice__placeholder {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--fg);
+  }
+
+  .voice__placeholder::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background-color: var(--accent);
+  }
+
+  .voice__quote {
+    margin: 0;
+    font-family: var(--f-display);
+    font-weight: var(--w-display);
+    font-size: var(--t-h3);
+    line-height: var(--lh-heading);
+    text-wrap: pretty;
+  }
+
+  .voice__quote p::before {
+    content: '“';
+  }
+
+  .voice__quote p::after {
+    content: '”';
+  }
+
+  .voice__quote:lang(ar) p::before {
+    content: '«';
+  }
+
+  .voice__quote:lang(ar) p::after {
+    content: '»';
+  }
+
+  .voice__by {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    padding-block-start: var(--s-4);
+    border-block-start: var(--rule) solid var(--line);
+  }
+
+  .voice__name {
+    font-weight: var(--w-medium);
+  }
+
+  .voice__role {
+    color: var(--fg-2);
+  }
+
+  .voice__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    align-self: flex-start;
+    min-height: var(--hit);
+    font-size: var(--t-secondary);
+    font-weight: var(--w-medium);
+    text-decoration: underline;
+    text-decoration-color: var(--line-input);
+    text-underline-offset: 0.2em;
+  }
+
+  .voice__link :global(svg) {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.5;
+  }
+
+  @media (hover: hover) {
+    .voice__link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .voices:not(.voices--single) {
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    }
+    .voices:not(.voices--single) .voice + .voice {
+      border-inline-start: var(--rule) solid var(--line);
+    }
+    .voice {
+      padding: var(--s-12) var(--s-8);
+    }
+    .voices--single .voice__quote {
+      max-width: 32ch;
+      font-size: var(--t-h2);
+    }
+  }
+</style>

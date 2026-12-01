@@ -1,0 +1,18 @@
+/* Fonts (Fontsource, subset woff2). unicode-range means a page only
+   downloads the scripts it actually uses. Weights site-wide: 400 / 500. */
+
+/* English site — headlines */
+@import '@fontsource/funnel-display/latin-500.css';
+@import '@fontsource/funnel-display/latin-ext-500.css';
+
+/* English site — body, labels, numbers */
+@import '@fontsource/space-grotesk/400.css';
+@import '@fontsource/space-grotesk/500.css';
+
+/* Arabic site — IBM Plex Sans Arabic for everything: titles, body, numbers.
+   The Latin subset covers Latin words and digits on Arabic pages
+   ("321 Studio", years, phone numbers), so they match the Arabic. */
+@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-500.css';

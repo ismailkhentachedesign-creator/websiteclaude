@@ -1,0 +1,55 @@
+---
+/**
+ * Language switch as a short text link, not an icon-only button:
+ * a globe icon is ambiguous (icon-buttons: "keep a visible label when the
+ * icon is ambiguous"). The target language name is written in that language.
+ */
+import { languages, type Lang } from '@/i18n/ui';
+import { alternatePath, otherLang } from '@/i18n/utils';
+// No aria-label: the visible language name is the accessible name (WCAG 2.5.3).
+
+interface Props {
+  lang: Lang;
+  class?: string;
+}
+
+const { lang, class: className } = Astro.props;
+const target = otherLang(lang);
+const href = alternatePath(Astro.url, target);
+---
+
+<a
+  href={href}
+  hreflang={target}
+  lang={target}
+  class:list={['lang-switch', className]}
+  data-lang-switch
+>
+  {languages[target]}
+</a>
+
+<style>
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--hit);
+    min-width: var(--hit);
+    padding-inline: var(--s-2);
+    font-size: var(--t-secondary);
+    font-weight: var(--w-medium);
+    text-decoration: none;
+    color: var(--fg);
+  }
+  .lang-switch:lang(ar) {
+    font-family: var(--f-arabic);
+  }
+  .lang-switch:lang(en) {
+    font-family: var(--f-latin);
+  }
+  @media (hover: hover) {
+    .lang-switch:hover {
+      text-decoration: underline;
+    }
+  }
+</style>

@@ -1,0 +1,255 @@
+/* =========================================================================
+   Base: reset, typography, focus, reduced motion
+   ========================================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: dark;
+  /* Keep focused / anchored content clear of the fixed CTA card and bottom dock
+     (WCAG 2.4.11 Focus Not Obscured) */
+  scroll-padding-block-start: calc(var(--header-h) + var(--s-4));
+  scroll-padding-block-end: calc(var(--hit) + var(--s-12));
+}
+
+/* Lock page scroll while the mobile menu (modal dialog) is open */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--f-body);
+  font-size: var(--t-body);
+  font-weight: var(--w-regular);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+img,
+picture,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+p,
+li,
+h1,
+h2,
+h3,
+h4 {
+  overflow-wrap: break-word;
+}
+
+ul[role='list'],
+ol[role='list'] {
+  list-style: none;
+  padding: 0;
+}
+
+/* ---------- Typography ---------- */
+
+h1,
+h2,
+h3 {
+  font-family: var(--f-display);
+  font-weight: var(--w-display);
+  line-height: var(--lh-heading);
+  text-wrap: balance;
+}
+
+h4 {
+  font-family: var(--f-body);
+  font-size: var(--t-h4);
+  font-weight: var(--w-medium);
+  line-height: var(--lh-sub);
+}
+
+h1 {
+  font-size: var(--t-h1);
+  line-height: var(--lh-display);
+  letter-spacing: var(--tracking-display);
+}
+
+/* h2 starts below 2rem on narrow, so no negative tracking (typography) */
+h2 {
+  font-size: var(--t-h2);
+}
+
+h3 {
+  font-size: var(--t-h3);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.text-display {
+  font-family: var(--f-display);
+  font-weight: var(--w-display);
+  font-size: var(--t-display);
+  line-height: var(--lh-display);
+  letter-spacing: var(--tracking-display);
+}
+
+.text-secondary {
+  font-size: var(--t-secondary);
+  line-height: 1.5;
+}
+
+.text-meta {
+  font-family: var(--f-body);
+  font-size: var(--t-meta);
+  line-height: var(--lh-meta);
+  letter-spacing: var(--tracking-meta);
+  color: var(--fg-2);
+}
+
+.muted {
+  color: var(--fg-2);
+}
+
+.prose {
+  max-width: var(--prose-max);
+}
+
+/* Numbers always in Space Grotesk, even on Arabic pages */
+.num {
+  font-family: var(--f-latin);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Focus (keyboard) ---------- */
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Utilities ---------- */
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Mirror directional icons (arrows) in RTL */
+[dir='rtl'] .flip-rtl {
+  transform: scaleX(-1);
+}
+
+/* ---------- Skip link ---------- */
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: var(--s-4);
+  inset-block-start: var(--s-2);
+  z-index: calc(var(--z-overlay) + 1);
+  padding: var(--s-3) var(--s-4);
+  background: var(--fg);
+  color: var(--bg);
+  font-size: var(--t-secondary);
+  font-weight: var(--w-medium);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* ---------- Reveal on scroll ----------
+   Only when JS is running (html.js), so content is never hidden without it.
+   Enter: opacity + 8px slide, 300ms ease-out. Reduced motion: opacity only, 150ms. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(var(--slide));
+  transition:
+    opacity var(--motion-300) var(--ease-out),
+    transform var(--motion-300) var(--ease-out);
+  transition-delay: calc(min(var(--i, 0) * 30ms, 200ms));
+}
+
+.js .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal {
+    transform: none;
+    transition: opacity var(--motion-150) linear;
+    transition-delay: 0ms;
+  }
+}
+
+/* ---------- Reduced motion: global safety net ----------
+   Components define their own scoped reduced paths (opacity-only or instant).
+   This only stops any stray keyframe loops. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

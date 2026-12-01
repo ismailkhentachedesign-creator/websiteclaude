@@ -1,0 +1,707 @@
+---
+/**
+ * Contact / brief form.
+ * forms:    validate on first blur; clear on focus / first keystroke;
+ *           submit never disabled — invalid submit focuses first error.
+ * labels:   every control has a visible label; placeholder = format hint only.
+ * defaults: country inferred from timezone / browser language; draft saved
+ *           on this device and restored with a Discard option.
+ * errors:   blameless, ≤2 sentences, recovery step; technical details go to
+ *           "Copy error details", never on screen.
+ * loaders:  button label switches to "Sending…" only after 100ms.
+ * Without JS the form posts straight to Formspree (or opens email).
+ */
+import type { Lang } from '@/i18n/ui';
+import { contact } from '@/i18n/ui';
+import { t } from '@/i18n/utils';
+import { FORMSPREE_ENDPOINT } from '@/config';
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+import Button from './Button.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const tr = t(lang);
+
+const countries = [
+  { v: 'AE', en: 'United Arab Emirates', ar: 'الإمارات' },
+  { v: 'SA', en: 'Saudi Arabia', ar: 'السعودية' },
+  { v: 'QA', en: 'Qatar', ar: 'قطر' },
+  { v: 'KW', en: 'Kuwait', ar: 'الكويت' },
+  { v: 'BH', en: 'Bahrain', ar: 'البحرين' },
+  { v: 'OM', en: 'Oman', ar: 'عُمان' },
+  { v: 'DZ', en: 'Algeria', ar: 'الجزائر' },
+  { v: 'OTHER', en: tr('form.otherCountry'), ar: tr('form.otherCountry') },
+];
+
+const types = [
+  { v: 'identity', l: tr('form.type.identity') },
+  { v: 'rebrand', l: tr('form.type.rebrand') },
+  { v: 'unsure', l: tr('form.type.unsure') },
+];
+
+const action = FORMSPREE_ENDPOINT || `mailto:${contact.email}`;
+const messages = {
+  name: tr('form.err.name'),
+  email: tr('form.err.email'),
+  country: tr('form.err.country'),
+  type: tr('form.err.type'),
+  message: tr('form.err.message'),
+  network: tr('form.err.network'),
+  server: tr('form.err.server'),
+  notConnected: tr('form.err.notConnected'),
+  sending: tr('form.sending'),
+  copied: tr('form.copied'),
+  copy: tr('form.copy'),
+};
+---
+
+<div class="cf-wrap">
+  <form class="cf" action={action} method="POST" data-cf data-endpoint={FORMSPREE_ENDPOINT} data-email={contact.email}>
+    <!-- Draft restored (defaults) -->
+    <div class="cf__note" role="status" data-draft hidden>
+      <p>{tr('form.draft')}</p>
+      <button type="button" class="cf__link" data-discard>{tr('form.discard')}</button>
+    </div>
+
+    <!-- Send failure (errors: banner for blocked workflow) -->
+    <div class="cf__banner" role="alert" data-banner hidden>
+      <p data-banner-text></p>
+      <div class="cf__banner-actions">
+        <a class="cf__link" data-mail href={`mailto:${contact.email}`}>{tr('form.emailBrief')}</a>
+        <button type="button" class="cf__link" data-retry hidden>{tr('form.retry')}</button>
+        <button type="button" class="cf__link" data-copy hidden>{tr('form.copy')}</button>
+      </div>
+    </div>
+
+    <div class="cf__grid">
+      <div class="field" data-field="name">
+        <label for="cf-name" class="field__label">{tr('form.name')}</label>
+        <input id="cf-name" name="name" type="text" autocomplete="name" required aria-describedby="cf-name-err" class="field__control" />
+        <p id="cf-name-err" class="field__error" hidden></p>
+      </div>
+
+      <div class="field" data-field="email">
+        <label for="cf-email" class="field__label">{tr('form.email')}</label>
+        <input
+          id="cf-email"
+          name="email"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          dir="ltr"
+          placeholder="name@company.com"
+          required
+          aria-describedby="cf-email-err"
+          class="field__control"
+        />
+        <p id="cf-email-err" class="field__error" hidden></p>
+      </div>
+
+      <div class="field" data-field="company">
+        <label for="cf-company" class="field__label">
+          {tr('form.company')} <span class="field__optional">({tr('form.optional')})</span>
+        </label>
+        <input id="cf-company" name="company" type="text" autocomplete="organization" class="field__control" />
+      </div>
+
+      <div class="field" data-field="country">
+        <label for="cf-country" class="field__label">{tr('form.country')}</label>
+        <div class="select-wrap">
+          <select id="cf-country" name="country" autocomplete="country" required aria-describedby="cf-country-err" class="field__control field__select">
+            <option value="">{tr('form.chooseCountry')}</option>
+            {countries.map((c) => <option value={c.v}>{c[lang]}</option>)}
+          </select>
+          <ChevronDown class="select-wrap__icon" aria-hidden="true" />
+        </div>
+        <p id="cf-country-err" class="field__error" hidden></p>
+      </div>
+
+      <fieldset class="field field--wide" data-field="type" aria-describedby="cf-type-err">
+        <legend class="field__label">{tr('form.type')}</legend>
+        <div class="choices">
+          {
+            types.map((o) => (
+              <label class="choice">
+                <input type="radio" name="type" value={o.v} required />
+                <span>{o.l}</span>
+              </label>
+            ))
+          }
+        </div>
+        <p id="cf-type-err" class="field__error" hidden></p>
+      </fieldset>
+
+      <!-- Budget: open, optional free text — no preset ranges -->
+      <div class="field field--wide" data-field="budget">
+        <label for="cf-budget" class="field__label">
+          {tr('form.budget')} <span class="field__optional">({tr('form.optional')})</span>
+        </label>
+        <input id="cf-budget" name="budget" type="text" autocomplete="off" aria-describedby="cf-budget-hint" class="field__control" />
+        <p id="cf-budget-hint" class="field__hint">{tr('form.budget.hint')}</p>
+      </div>
+
+      <div class="field field--wide" data-field="message">
+        <label for="cf-message" class="field__label">{tr('form.message')}</label>
+        <textarea id="cf-message" name="message" rows="6" required minlength="20" aria-describedby="cf-message-hint cf-message-err" class="field__control field__textarea"></textarea>
+        <p id="cf-message-hint" class="field__hint">{tr('form.message.hint')}</p>
+        <p id="cf-message-err" class="field__error" hidden></p>
+      </div>
+    </div>
+
+    <!-- Spam trap (Formspree) -->
+    <div class="visually-hidden" aria-hidden="true">
+      <label for="cf-gotcha">Leave empty</label>
+      <input id="cf-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+    </div>
+    <input type="hidden" name="_language" value={lang} />
+
+    <div class="cf__actions">
+      <Button type="submit" arrow data-submit>{tr('form.submit')}</Button>
+    </div>
+  </form>
+
+  <section class="cf-success" data-success hidden aria-labelledby="cf-success-title">
+    <h2 id="cf-success-title" class="cf-success__title" tabindex="-1">{tr('form.success.title')}<span class="mark" aria-hidden="true"></span></h2>
+    <p class="cf-success__body">{tr('form.success.body')}</p>
+    <Button variant="secondary" data-again>{tr('form.success.again')}</Button>
+  </section>
+</div>
+
+<script is:inline define:vars={{ messages, lang }}>
+  (() => {
+    const form = document.querySelector('[data-cf]');
+    if (!form) return;
+    form.noValidate = true; // JS takes over validation; without JS the browser validates
+
+    const endpoint = form.dataset.endpoint || '';
+    const email = form.dataset.email || '';
+    const DRAFT_KEY = 'draft:contact';
+    const submitBtn = form.querySelector('[data-submit]');
+    const submitLabel = submitBtn.querySelector('.btn__label');
+    const idleLabel = submitLabel.textContent;
+    const banner = form.querySelector('[data-banner]');
+    const bannerText = form.querySelector('[data-banner-text]');
+    const retryBtn = form.querySelector('[data-retry]');
+    const copyBtn = form.querySelector('[data-copy]');
+    const mailLink = form.querySelector('[data-mail]');
+    const draftNote = form.querySelector('[data-draft]');
+    const success = document.querySelector('[data-success]');
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    // ---------- Field model ----------
+    const fields = {
+      name: { el: form.elements.namedItem('name'), check: (v) => v.trim().length > 0 },
+      email: { el: form.elements.namedItem('email'), check: (v) => EMAIL_RE.test(v.trim()) },
+      country: { el: form.elements.namedItem('country'), check: (v) => v !== '' },
+      type: { group: true, check: () => !!form.querySelector('input[name="type"]:checked') },
+      message: { el: form.elements.namedItem('message'), check: (v) => v.trim().length >= 20 },
+    };
+    const state = {}; // name -> { touched, invalid }
+    for (const k of Object.keys(fields)) state[k] = { touched: false, invalid: false };
+
+    const wrap = (k) => form.querySelector(`[data-field="${k}"]`);
+    const errEl = (k) => document.getElementById(`cf-${k}-err`);
+    const value = (k) => (fields[k].group ? '' : fields[k].el.value);
+
+    function showError(k) {
+      state[k].invalid = true;
+      const w = wrap(k);
+      w.classList.add('is-invalid');
+      const e = errEl(k);
+      e.textContent = messages[k];
+      e.hidden = false;
+      const hint = w.querySelector('.field__hint');
+      if (hint) hint.hidden = true; // error replaces the helper
+      const controls = fields[k].group ? w.querySelectorAll('input') : [fields[k].el];
+      controls.forEach((c) => c.setAttribute('aria-invalid', 'true'));
+    }
+
+    function clearError(k) {
+      state[k].invalid = false;
+      const w = wrap(k);
+      w.classList.remove('is-invalid');
+      errEl(k).hidden = true;
+      const hint = w.querySelector('.field__hint');
+      if (hint) hint.hidden = false;
+      const controls = fields[k].group ? w.querySelectorAll('input') : [fields[k].el];
+      controls.forEach((c) => c.removeAttribute('aria-invalid'));
+    }
+
+    function validate(k) {
+      const ok = fields[k].check(value(k));
+      ok ? clearError(k) : showError(k);
+      return ok;
+    }
+
+    let programmaticFocus = false;
+
+    for (const k of Object.keys(fields)) {
+      const w = wrap(k);
+      if (fields[k].group) {
+        // Group "blur": focus leaves the fieldset
+        w.addEventListener('focusout', (e) => {
+          if (w.contains(e.relatedTarget)) return;
+          state[k].touched = true;
+          validate(k);
+        });
+        w.addEventListener('change', () => clearError(k));
+      } else {
+        const el = fields[k].el;
+        el.addEventListener('blur', () => {
+          state[k].touched = true;
+          validate(k);
+        });
+        el.addEventListener('focus', () => {
+          if (programmaticFocus) return; // keep the message visible after submit
+          if (state[k].invalid) clearError(k);
+        });
+        el.addEventListener('input', () => {
+          if (state[k].invalid) clearError(k);
+        });
+        el.addEventListener('change', () => {
+          if (state[k].invalid) clearError(k);
+        });
+      }
+    }
+
+    // ---------- Defaults: country from timezone / language ----------
+    function inferCountry() {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        const byTz = {
+          'Asia/Dubai': 'AE', 'Asia/Riyadh': 'SA', 'Asia/Qatar': 'QA', 'Asia/Kuwait': 'KW',
+          'Asia/Bahrain': 'BH', 'Asia/Muscat': 'OM', 'Africa/Algiers': 'DZ',
+        };
+        if (byTz[tz]) return byTz[tz];
+        const region = (navigator.language || '').split('-')[1]?.toUpperCase();
+        if (region && ['AE', 'SA', 'QA', 'KW', 'BH', 'OM', 'DZ'].includes(region)) return region;
+      } catch {}
+      return '';
+    }
+
+    // ---------- Draft persistence ----------
+    const store = {
+      get() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch { return null; } },
+      set(v) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(v)); } catch {} },
+      clear() { try { localStorage.removeItem(DRAFT_KEY); } catch {} },
+    };
+
+    function serialize() {
+      const fd = new FormData(form);
+      return {
+        name: fd.get('name') || '', email: fd.get('email') || '', company: fd.get('company') || '',
+        country: fd.get('country') || '', type: fd.get('type') || '', budget: fd.get('budget') || '',
+        message: fd.get('message') || '', updatedAt: Date.now(),
+      };
+    }
+
+    function hydrate(d) {
+      for (const k of ['name', 'email', 'company', 'country', 'budget', 'message']) {
+        const el = form.elements.namedItem(k);
+        if (el && d[k]) el.value = d[k];
+      }
+      for (const k of ['type']) {
+        if (d[k]) {
+          const r = form.querySelector(`input[name="${k}"][value="${CSS.escape(d[k])}"]`);
+          if (r) r.checked = true;
+        }
+      }
+    }
+
+    const draft = store.get();
+    const hasContent = (d) => d && ['name', 'email', 'company', 'budget', 'message'].some((k) => (d[k] || '').trim());
+    if (hasContent(draft)) {
+      hydrate(draft);
+      draftNote.hidden = false;
+    }
+    const countryEl = fields.country.el;
+    if (!countryEl.value) {
+      const guess = inferCountry();
+      if (guess) countryEl.value = guess;
+    }
+
+    let saveTimer = 0;
+    form.addEventListener('input', () => {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => store.set(serialize()), 800);
+    });
+    form.addEventListener('change', () => store.set(serialize()));
+
+    form.querySelector('[data-discard]').addEventListener('click', () => {
+      store.clear();
+      form.reset();
+      for (const k of Object.keys(fields)) { clearError(k); state[k].touched = false; }
+      const guess = inferCountry();
+      if (guess) countryEl.value = guess;
+      draftNote.hidden = true;
+      fields.name.el.focus();
+    });
+
+    // ---------- Banner ----------
+    let lastError = null;
+    function mailtoHref() {
+      const d = serialize();
+      const subject = `Project brief — ${d.name || ''}`.trim();
+      const body = [
+        `Name: ${d.name}`, `Email: ${d.email}`, `Company: ${d.company}`, `Country: ${d.country}`,
+        `Project type: ${d.type}`, `Budget: ${d.budget}`, '', d.message,
+      ].join('\n');
+      return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+
+    function showBanner(kind, details) {
+      lastError = details || null;
+      bannerText.textContent = messages[kind];
+      retryBtn.hidden = kind === 'notConnected';
+      copyBtn.hidden = !details;
+      copyBtn.textContent = messages.copy;
+      mailLink.href = mailtoHref();
+      banner.hidden = false;
+      banner.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+    }
+
+    retryBtn.addEventListener('click', () => form.requestSubmit());
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(lastError, null, 2));
+        copyBtn.textContent = messages.copied;
+      } catch {}
+    });
+
+    // ---------- Submit ----------
+    let sending = false;
+    let busyTimer = 0;
+
+    function setBusy(on) {
+      sending = on;
+      clearTimeout(busyTimer);
+      if (on) {
+        submitBtn.setAttribute('aria-busy', 'true');
+        busyTimer = setTimeout(() => (submitLabel.textContent = messages.sending), 100);
+      } else {
+        submitBtn.removeAttribute('aria-busy');
+        submitLabel.textContent = idleLabel;
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (sending) return; // guard double submit; the button itself stays enabled
+      banner.hidden = true;
+
+      let firstInvalid = null;
+      for (const k of Object.keys(fields)) {
+        state[k].touched = true;
+        if (!validate(k) && !firstInvalid) firstInvalid = k;
+      }
+      if (firstInvalid) {
+        const w = wrap(firstInvalid);
+        const target = fields[firstInvalid].group ? w.querySelector('input') : fields[firstInvalid].el;
+        programmaticFocus = true;
+        target.focus({ preventScroll: true });
+        w.scrollIntoView({ block: 'center', behavior: 'auto' });
+        programmaticFocus = false;
+        return;
+      }
+
+      if (!endpoint) {
+        showBanner('notConnected');
+        return;
+      }
+
+      setBusy(true);
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        if (res.ok) {
+          store.clear();
+          form.reset();
+          form.hidden = true;
+          success.hidden = false;
+          success.querySelector('#cf-success-title').focus();
+        } else {
+          let body = null;
+          try { body = await res.json(); } catch {}
+          showBanner('server', { status: res.status, errors: body?.errors ?? null, at: new Date().toISOString(), page: location.pathname, lang });
+        }
+      } catch (err) {
+        showBanner('network', { error: String(err), at: new Date().toISOString(), page: location.pathname, lang });
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    success.querySelector('[data-again]').addEventListener('click', () => {
+      success.hidden = true;
+      form.hidden = false;
+      for (const k of Object.keys(fields)) { clearError(k); state[k].touched = false; }
+      const guess = inferCountry();
+      if (guess) countryEl.value = guess;
+      fields.name.el.focus();
+    });
+  })();
+</script>
+
+<style>
+  .cf {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-8);
+  }
+
+  .cf[hidden],
+  .cf-success[hidden] {
+    display: none;
+  }
+
+  .cf__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s-6);
+  }
+
+  @media (min-width: 768px) {
+    .cf__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+    .field--wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ---------- Field ---------- */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .field__label {
+    padding: 0;
+    font-size: var(--t-secondary);
+    font-weight: var(--w-medium);
+    line-height: 1.5;
+    color: var(--fg);
+  }
+
+  .field__optional {
+    font-weight: var(--w-regular);
+    color: var(--fg-2);
+  }
+
+  .field__control {
+    width: 100%;
+    min-height: var(--hit-primary);
+    padding: var(--s-3) var(--s-4);
+    background-color: var(--surface);
+    border: var(--rule) solid var(--line-input);
+    border-radius: var(--radius);
+    font-size: var(--t-body);
+    line-height: var(--lh-body);
+    color: var(--fg);
+  }
+
+  .field__control::placeholder {
+    color: var(--fg-2);
+    opacity: 1;
+  }
+
+  .field__control:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 0;
+    border-color: var(--fg);
+  }
+
+  .select-wrap {
+    position: relative;
+  }
+
+  .field__select {
+    appearance: none;
+    padding-inline-end: var(--s-12);
+  }
+
+  .select-wrap :global(.select-wrap__icon) {
+    position: absolute;
+    inset-inline-end: var(--s-4);
+    inset-block-start: 50%;
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.5;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--fg);
+  }
+
+  .field__textarea {
+    min-height: 160px;
+    resize: vertical;
+  }
+
+  .field__hint {
+    font-size: var(--t-meta);
+    line-height: var(--lh-meta);
+    color: var(--fg-2);
+  }
+
+  .field__hint[hidden],
+  .field__error[hidden] {
+    display: none;
+  }
+
+  /* Error: text + border, never colour alone */
+  .field__error {
+    display: flex;
+    gap: var(--s-2);
+    font-size: var(--t-secondary);
+    line-height: 1.5;
+    color: var(--fg);
+  }
+
+  .field__error::before {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-block-start: 0.45em;
+    background-color: var(--accent);
+  }
+
+  .is-invalid .field__control {
+    border-color: var(--accent);
+    border-width: 2px;
+    padding: calc(var(--s-3) - 1px) calc(var(--s-4) - 1px);
+  }
+
+  /* ---------- Choice tiles (radios) ---------- */
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: var(--hit-primary);
+    padding-inline: var(--s-4);
+    background-color: var(--surface);
+    border: var(--rule) solid var(--line-input);
+    font-size: var(--t-body);
+    cursor: pointer;
+  }
+
+  .choice input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--accent-fill);
+  }
+
+  .choice:has(input:checked) {
+    border-color: var(--fg);
+  }
+
+  .choice:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .choice input:focus-visible {
+    outline: none;
+  }
+
+  .is-invalid .choice {
+    border-color: var(--accent);
+  }
+
+  @media (hover: hover) {
+    .choice:hover {
+      border-color: var(--fg);
+    }
+  }
+
+  /* ---------- Notes / banners ---------- */
+  .cf__note,
+  .cf__banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-6);
+    padding: var(--s-4) var(--s-6);
+    background-color: var(--surface);
+    border: var(--rule) solid var(--line-input);
+    font-size: var(--t-secondary);
+  }
+
+  .cf__banner {
+    border-inline-start: 3px solid var(--accent);
+  }
+
+  .cf__note[hidden],
+  .cf__banner[hidden] {
+    display: none;
+  }
+
+  .cf__banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-6);
+  }
+
+  .cf__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit);
+    font-size: var(--t-secondary);
+    font-weight: var(--w-medium);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    color: var(--fg);
+  }
+
+  .cf__link[hidden] {
+    display: none;
+  }
+
+  /* ---------- Success ---------- */
+  .cf-success {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-6);
+    padding: var(--s-12) var(--s-8);
+    background-color: var(--surface);
+    border: var(--rule) solid var(--line);
+  }
+
+  .cf-success__title {
+    font-size: var(--t-h2);
+  }
+
+  .cf-success__title .mark {
+    display: inline-block;
+    width: 0.2em;
+    height: 0.2em;
+    margin-inline-start: 0.12em;
+    background-color: var(--accent);
+  }
+
+  .cf-success__body {
+    max-width: 48ch;
+    color: var(--fg-2);
+  }
+</style>

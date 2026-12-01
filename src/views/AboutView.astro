@@ -1,0 +1,242 @@
+---
+/**
+ * Route type: About (page-patterns, marketing).
+ * Stack: story hero + portrait + numbers → belief → expertise & industries
+ *        → framework → CTA band (footer).
+ * Copy comes from the portfolio PDF (pages 2 and 4).
+ */
+import { Picture } from 'astro:assets';
+import type { Lang } from '@/i18n/ui';
+import { t } from '@/i18n/utils';
+import portrait from '@/assets/about/portrait.jpg';
+import MetaRow from '@/components/MetaRow.astro';
+import Heading from '@/components/Heading.astro';
+import ProofNumbers from '@/components/ProofNumbers.astro';
+import ProcessSteps from '@/components/ProcessSteps.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const tr = t(lang);
+
+const expertise = [
+  tr('about.ex.identity'),
+  tr('about.ex.direction'),
+  tr('about.ex.packaging'),
+  tr('about.ex.editorial'),
+  tr('about.ex.advertising'),
+  tr('about.ex.presentations'),
+];
+const industries = [
+  tr('about.in.construction'),
+  tr('about.in.healthcare'),
+  tr('about.in.retail'),
+  tr('about.in.food'),
+  tr('about.in.technology'),
+  tr('about.in.services'),
+];
+---
+
+<!-- Story -->
+<section class="about-hero" aria-labelledby="about-title">
+  <div class="container">
+    <MetaRow lang={lang} />
+    <div class="about-hero__grid">
+      <div class="about-hero__text">
+        <Heading level={1} size="h1" id="about-title">{tr('about.title')}</Heading>
+        <p class="about-hero__lead">{tr('about.p1')}</p>
+        <p class="about-hero__body">{tr('about.p2')}</p>
+        <p class="about-hero__body">{tr('about.p3')}</p>
+      </div>
+      <figure class="about-hero__portrait">
+        <Picture
+          src={portrait}
+          alt={tr('about.portraitAlt')}
+          formats={['avif', 'webp']}
+          widths={[480, 720, 960, 1200]}
+          sizes="(min-width: 768px) 40vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- Numbers -->
+<section class="section section--tight" aria-labelledby="about-proof">
+  <div class="container">
+    <h2 id="about-proof" class="visually-hidden">{tr('home.proof.title')}</h2>
+    <ProofNumbers lang={lang} />
+  </div>
+</section>
+
+<!-- Belief -->
+<section class="section" aria-labelledby="about-belief">
+  <div class="container belief">
+    <h2 id="about-belief" class="belief__label text-meta">{tr('about.belief.label')}</h2>
+    <p class="belief__text reveal">{tr('about.belief')}</p>
+    <blockquote class="belief__quote reveal">
+      <p>{tr('about.quote')}</p>
+    </blockquote>
+  </div>
+</section>
+
+<!-- Expertise + industries -->
+<section class="section" aria-label={`${tr('about.expertise')} / ${tr('about.industries')}`}>
+  <div class="container lists">
+    <div class="lists__col">
+      <Heading level={2} size="h3">{tr('about.expertise')}</Heading>
+      <ul role="list" class="lists__items">
+        {expertise.map((x) => <li class="reveal">{x}</li>)}
+      </ul>
+    </div>
+    <div class="lists__col">
+      <Heading level={2} size="h3">{tr('about.industries')}</Heading>
+      <ul role="list" class="lists__items">
+        {industries.map((x) => <li class="reveal">{x}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Framework -->
+<section class="section theme-light" aria-labelledby="about-process">
+  <div class="container">
+    <Heading level={2} size="h2" id="about-process" class="about-process__title">{tr('home.process.title')}</Heading>
+    <ProcessSteps lang={lang} />
+  </div>
+</section>
+
+<style>
+  .about-hero {
+    padding-block: var(--s-8) var(--section-gap);
+  }
+
+  .about-hero__grid {
+    display: grid;
+    gap: var(--s-12);
+    padding-block-start: var(--s-16);
+  }
+
+  .about-hero__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-6);
+  }
+
+  .about-hero__text :global(.heading) {
+    max-width: 14ch;
+  }
+
+  .about-hero__lead {
+    max-width: 44ch;
+    font-size: var(--t-h4);
+    line-height: var(--lh-body);
+  }
+
+  .about-hero__body {
+    max-width: var(--prose-max);
+    color: var(--fg-2);
+  }
+
+  .about-hero__portrait {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background-color: var(--surface);
+    border: var(--rule) solid var(--line);
+  }
+
+  .about-hero__portrait :global(picture),
+  .about-hero__portrait :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (min-width: 768px) {
+    .about-hero__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+    }
+    .about-hero__text {
+      grid-column: 1 / span 7;
+    }
+    .about-hero__portrait {
+      grid-column: 9 / -1;
+    }
+  }
+
+  .section--tight {
+    padding-block: 0 var(--section-gap);
+  }
+
+  /* Belief */
+  .belief {
+    display: grid;
+    gap: var(--s-8);
+  }
+
+  .belief__label {
+    font-weight: var(--w-regular);
+  }
+
+  .belief__text {
+    max-width: 20ch;
+    font-family: var(--f-display);
+    font-weight: var(--w-display);
+    font-size: var(--t-h1);
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+
+  .belief__quote {
+    max-width: 44ch;
+    padding-inline-start: var(--s-6);
+    border-inline-start: 2px solid var(--accent);
+    font-size: var(--t-h4);
+    line-height: var(--lh-body);
+    color: var(--fg-2);
+  }
+
+  /* Expertise + industries */
+  .lists {
+    display: grid;
+    gap: var(--s-16);
+  }
+
+  /* Lists sit on an L1 panel (colour-palette: list = L1 surface + hairlines) */
+  .lists__col {
+    padding: var(--s-6);
+    background-color: var(--surface);
+    border: var(--rule) solid var(--line);
+  }
+
+  .lists__items {
+    margin-block-start: var(--s-6);
+  }
+
+  .lists__items li {
+    padding-block: var(--s-3);
+    border-block-start: var(--rule) solid var(--line);
+    font-size: var(--t-h4);
+    line-height: var(--lh-sub);
+  }
+
+
+  @media (min-width: 768px) {
+    .lists {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-6);
+    }
+  }
+
+  .about-process__title {
+    margin-block-end: var(--s-12);
+  }
+</style>

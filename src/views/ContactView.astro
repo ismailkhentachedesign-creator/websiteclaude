@@ -1,0 +1,150 @@
+---
+/**
+ * Route type: Contact (page-patterns, marketing).
+ * Stack: title → short form + direct-contact column → footer (no CTA band:
+ * this page is the CTA).
+ */
+import type { Lang } from '@/i18n/ui';
+import { contact } from '@/i18n/ui';
+import { t } from '@/i18n/utils';
+import MetaRow from '@/components/MetaRow.astro';
+import Heading from '@/components/Heading.astro';
+import ContactForm from '@/components/ContactForm.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const tr = t(lang);
+---
+
+<section class="contact">
+  <div class="container">
+    <MetaRow lang={lang} />
+
+    <header class="contact__head">
+      <Heading level={1} size="h1">{tr('contact.title')}</Heading>
+      <p class="contact__lead">{tr('contact.lead')}</p>
+    </header>
+
+    <div class="contact__grid">
+      <div class="contact__form">
+        <ContactForm lang={lang} />
+      </div>
+
+      <aside class="contact__aside" aria-labelledby="direct-title">
+        <h2 id="direct-title" class="contact__aside-title">{tr('contact.direct')}</h2>
+        <ul role="list" class="direct">
+          <li>
+            <span class="text-meta">{tr('footer.email')}</span>
+            <a href={`mailto:${contact.email}`} class="direct__link">{contact.email}</a>
+          </li>
+          <li>
+            <span class="text-meta">{tr('footer.whatsapp')}</span>
+            <a href={contact.whatsapp} class="direct__link num" dir="ltr" rel="noopener" target="_blank">{contact.phoneDisplay}</a>
+          </li>
+          <li>
+            <span class="text-meta">Instagram · LinkedIn · Behance</span>
+            <span class="direct__social" lang="en">
+              <a href={contact.instagram} rel="noopener" target="_blank" class="direct__link">Instagram</a>
+              <a href={contact.linkedin} rel="noopener" target="_blank" class="direct__link">LinkedIn</a>
+              <a href={contact.behance} rel="noopener" target="_blank" class="direct__link">Behance</a>
+            </span>
+          </li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    padding-block: var(--s-8) var(--section-gap);
+  }
+
+  .contact__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-6);
+    padding-block: var(--s-16) var(--s-12);
+  }
+
+  .contact__lead {
+    max-width: 48ch;
+    font-size: var(--t-h4);
+    line-height: var(--lh-body);
+    color: var(--fg-2);
+  }
+
+  .contact__grid {
+    display: grid;
+    gap: var(--s-16);
+  }
+
+  .contact__aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-6);
+    padding-block-start: var(--s-6);
+    border-block-start: var(--rule) solid var(--line);
+  }
+
+  .contact__aside-title {
+    font-size: var(--t-h3);
+  }
+
+  .direct {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+
+  .direct li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+  }
+
+  .direct__social {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--s-6);
+  }
+
+  .direct__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit);
+    font-size: var(--t-body);
+    text-decoration: underline;
+    text-decoration-color: var(--line-input);
+    overflow-wrap: anywhere;
+  }
+
+  @media (hover: hover) {
+    .direct__link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  .contact__budget {
+    color: var(--fg-2);
+  }
+
+  @media (min-width: 768px) {
+    .contact__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--s-6);
+      align-items: start;
+    }
+    .contact__form {
+      grid-column: 1 / span 7;
+    }
+    .contact__aside {
+      grid-column: 9 / -1;
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + var(--s-8));
+    }
+  }
+</style>
