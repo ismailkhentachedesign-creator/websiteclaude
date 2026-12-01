@@ -9,12 +9,13 @@
  * errors:   blameless, ≤2 sentences, recovery step; technical details go to
  *           "Copy error details", never on screen.
  * loaders:  button label switches to "Sending…" only after 100ms.
- * Without JS the form posts straight to Formspree (or opens email).
+ * Sends to FORM_ENDPOINT (public/contact.php on Hostinger), which emails the brief.
+ * Without JS the form posts straight to it (or opens email when no endpoint is set).
  */
 import type { Lang } from '@/i18n/ui';
 import { contact } from '@/i18n/ui';
 import { t } from '@/i18n/utils';
-import { FORMSPREE_ENDPOINT } from '@/config';
+import { FORM_ENDPOINT } from '@/config';
 import ChevronDown from '@lucide/astro/icons/chevron-down';
 import Button from './Button.astro';
 
@@ -42,7 +43,7 @@ const types = [
   { v: 'unsure', l: tr('form.type.unsure') },
 ];
 
-const action = FORMSPREE_ENDPOINT || `mailto:${contact.email}`;
+const action = FORM_ENDPOINT || `mailto:${contact.email}`;
 const messages = {
   name: tr('form.err.name'),
   email: tr('form.err.email'),
@@ -59,7 +60,7 @@ const messages = {
 ---
 
 <div class="cf-wrap">
-  <form class="cf" action={action} method="POST" data-cf data-endpoint={FORMSPREE_ENDPOINT} data-email={contact.email}>
+  <form class="cf" action={action} method="POST" data-cf data-endpoint={FORM_ENDPOINT} data-email={contact.email}>
     <!-- Draft restored (defaults) -->
     <div class="cf__note" role="status" data-draft hidden>
       <p>{tr('form.draft')}</p>
@@ -151,7 +152,8 @@ const messages = {
       </div>
     </div>
 
-    <!-- Spam trap (Formspree) -->
+    <!-- Spam trap: contact.php drops any brief where this hidden field is filled -->
+
     <div class="visually-hidden" aria-hidden="true">
       <label for="cf-gotcha">Leave empty</label>
       <input id="cf-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
@@ -419,16 +421,18 @@ const messages = {
           body: new FormData(form),
           headers: { Accept: 'application/json' },
         });
-        if (res.ok) {
+        // Success only when the server confirms with {"ok":true}; anything else (e.g. a page
+        // that could not run PHP) counts as an error so a brief is never silently lost.
+        let reply = null;
+        try { reply = await res.clone().json(); } catch {}
+        if (res.ok && reply?.ok === true) {
           store.clear();
           form.reset();
           form.hidden = true;
           success.hidden = false;
           success.querySelector('#cf-success-title').focus();
         } else {
-          let body = null;
-          try { body = await res.json(); } catch {}
-          showBanner('server', { status: res.status, errors: body?.errors ?? null, at: new Date().toISOString(), page: location.pathname, lang });
+          showBanner('server', { status: res.status, errors: reply?.errors ?? null, at: new Date().toISOString(), page: location.pathname, lang });
         }
       } catch (err) {
         showBanner('network', { error: String(err), at: new Date().toISOString(), page: location.pathname, lang });

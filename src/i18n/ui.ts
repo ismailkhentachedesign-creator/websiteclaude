@@ -377,8 +377,7 @@ export const contact = {
   email: 'ismailkhentache.design@gmail.com',
   phoneDisplay: '+213 675 118 019',
   whatsapp: 'https://wa.me/213675118019',
-  instagram: 'https://www.instagram.com/ismailkhentache/',
-  // TODO(verify): LinkedIn profile URL — the PDF only gives the handle "@ismailkhentache".
-  linkedin: 'https://www.linkedin.com/in/ismailkhentache/',
-  behance: 'https://www.behance.net/ismailkhentache',
+  instagram: 'https://www.instagram.com/ismail_khentache/',
+  linkedin: 'https://www.linkedin.com/in/-ismail-khentache-happy/',
+  behance: 'https://www.behance.net/ismailkhentachelogo',
 } as const;

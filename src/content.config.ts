@@ -38,6 +38,8 @@ const work = defineCollection({
       work: z.string(),
       role: z.string().default('Brand designer'),
       featured: z.boolean().default(false),
+      /** true takes the project off the site (no page, no card, no sitemap) while keeping its files. */
+      hidden: z.boolean().default(false),
       /** Lower comes first */
       order: z.number().int(),
       cover: image(),

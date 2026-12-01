@@ -24,7 +24,9 @@ export async function getWork(lang: Lang): Promise<WorkEntry[]> {
       if (e.id.startsWith(`${lang}/`)) bySlug.set(slugOf(e), e);
     }
   }
-  return [...bySlug.values()].sort((a, b) => a.data.order - b.data.order);
+  return [...bySlug.values()]
+    .filter((e) => !e.data.hidden)
+    .sort((a, b) => a.data.order - b.data.order);
 }
 
 export async function getFeatured(lang: Lang): Promise<WorkEntry[]> {

@@ -1,8 +1,9 @@
 /**
  * Site configuration.
  *
- * TODO(D5): paste your Formspree form endpoint, e.g. "https://formspree.io/f/abcdwxyz".
- * While it is empty the contact form tells visitors to use email or WhatsApp
- * instead, and keeps their text saved on their device.
+ * Where the contact form sends briefs. `/contact.php` (in `public/`) runs on Hostinger
+ * and emails each brief to Ismail. It only works on the live site: the local preview
+ * (`npm run dev`) cannot run PHP, so the form shows an error banner there.
+ * Set to '' to switch the form off (it then offers email / WhatsApp instead).
  */
-export const FORMSPREE_ENDPOINT = '';
+export const FORM_ENDPOINT = '/contact.php';

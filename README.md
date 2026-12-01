@@ -77,15 +77,14 @@ With no published articles, `/blog` shows a "first articles are on the way" page
 | All interface text (EN + AR) | `src/i18n/ui.ts` |
 | Category / industry / country labels | `src/i18n/labels.ts` |
 | Contact details | `src/i18n/ui.ts` → `contact` |
-| Form endpoint | `src/config.ts` |
+| Form endpoint | `src/config.ts` → `/contact.php`; addresses inside `public/contact.php` |
 | Domain (canonical, sitemap, OG) | `astro.config.mjs` → `SITE`, and `public/robots.txt` |
 | UX rules the site follows | `.ux-profile.md` |
 
 ## Before launch — open items
 
-- [ ] **Formspree endpoint** in `src/config.ts`. Until then the form tells visitors to email or WhatsApp and keeps their text.
-- [ ] **Domain** in `astro.config.mjs` (`SITE`) and `public/robots.txt`.
-- [ ] **LinkedIn URL** in `src/i18n/ui.ts` — currently guessed from the handle.
+- [ ] **Test the contact form on the live site.** It posts to `public/contact.php`, which runs on Hostinger and emails
+      ismailkhentache.design@gmail.com from contact@ismailkhentache.com. It cannot run in `npm run dev`.
 - [ ] **Arabic review** by a native reader (UI strings, case studies and their stories, form errors). Confirm خنتاش.
 - [ ] **Confirm** the zero one lines and the F.P.O legal name ("First Prom Oran") and Arabic client paragraph.
 - [ ] **Challenge images** for APPERC, Horse Harvest DZ, Al Fajr (slots marked `TODO(challenge images)`).
