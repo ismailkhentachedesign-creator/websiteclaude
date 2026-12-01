@@ -374,7 +374,7 @@ export type UIKey = keyof (typeof ui)['en'];
 
 // Contact details (from the portfolio PDF)
 export const contact = {
-  email: 'ismailkhentache.design@gmail.com',
+  email: 'contact@ismailkhentache.com',
   phoneDisplay: '+213 675 118 019',
   whatsapp: 'https://wa.me/213675118019',
   instagram: 'https://www.instagram.com/ismail_khentache/',

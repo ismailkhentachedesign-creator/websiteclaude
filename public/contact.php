@@ -8,7 +8,7 @@
  * otherwise Hostinger may refuse or Gmail may mark the message as spam.
  */
 
-const SEND_TO     = 'ismailkhentache.design@gmail.com';
+const SEND_TO     = 'contact@ismailkhentache.com';
 const SEND_FROM   = 'contact@ismailkhentache.com';
 const FROM_NAME   = 'ismailkhentache.com';
 const SITE_HOSTS  = ['ismailkhentache.com', 'www.ismailkhentache.com'];

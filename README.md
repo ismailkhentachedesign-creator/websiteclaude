@@ -84,7 +84,7 @@ With no published articles, `/blog` shows a "first articles are on the way" page
 ## Before launch — open items
 
 - [ ] **Test the contact form on the live site.** It posts to `public/contact.php`, which runs on Hostinger and emails
-      ismailkhentache.design@gmail.com from contact@ismailkhentache.com. It cannot run in `npm run dev`.
+      the contact@ismailkhentache.com mailbox (Hostinger) from that same address. It cannot run in `npm run dev`.
 - [ ] **Arabic review** by a native reader (UI strings, case studies and their stories, form errors). Confirm خنتاش.
 - [ ] **Confirm** the zero one lines and the F.P.O legal name ("First Prom Oran") and Arabic client paragraph.
 - [ ] **Challenge images** for APPERC, Horse Harvest DZ, Al Fajr (slots marked `TODO(challenge images)`).
