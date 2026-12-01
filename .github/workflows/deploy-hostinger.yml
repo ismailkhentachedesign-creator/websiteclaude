@@ -1,7 +1,7 @@
 # Builds the site on GitHub and uploads it to Hostinger by FTP on every push to main.
 # Needs three repository secrets (GitHub → Settings → Secrets and variables → Actions):
 #   FTP_SERVER    the FTP IP from hPanel → Files → FTP Accounts, without ftp:// (e.g. 145.14.153.111)
-#   FTP_USERNAME  the main FTP account (u…); its home folder contains public_html
+#   FTP_USERNAME  the main FTP account (u…); the site lives in domains/ismailkhentache.com/public_html
 #   FTP_PASSWORD  that account's password
 name: Deploy to Hostinger
 
@@ -17,7 +17,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -37,4 +37,4 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./dist/
-          server-dir: ./public_html/
+          server-dir: ./domains/ismailkhentache.com/public_html/
