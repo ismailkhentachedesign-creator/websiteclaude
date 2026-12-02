@@ -5,6 +5,8 @@
  * (draft: true) are visible in `npm run dev` with a clear label.
  */
 import ArrowRight from '@lucide/astro/icons/arrow-right';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import IconButton from '@/components/IconButton.astro';
 import type { Lang } from '@/i18n/ui';
 import { localizePath, t } from '@/i18n/utils';
 import { localized, type Testimonial } from '@/lib/testimonials';
@@ -15,10 +17,13 @@ interface Props {
   items: Testimonial[];
   /** Show the "View the project" link (off on the project's own page). */
   linkProject?: boolean;
+  /** Show two at a time with arrows to scroll to the rest (home page). */
+  slider?: boolean;
   headingLevel?: 2 | 3;
 }
 
-const { lang, items, linkProject = true } = Astro.props;
+const { lang, items, linkProject = true, slider: wantSlider = false } = Astro.props;
+const slider = wantSlider && items.length > 2;
 const tr = t(lang);
 // Link only to projects that are on the site (not hidden or archived)
 const live = new Set((await getWork(lang)).map(slugOf));
@@ -26,7 +31,23 @@ const live = new Set((await getWork(lang)).map(slugOf));
 
 {
   items.length > 0 && (
-    <ul role="list" class:list={['voices', { 'voices--single': items.length === 1 }]}>
+    <div class="voices-wrap" data-voices>
+      {slider && (
+        <div class="voices__nav">
+          <IconButton label={tr('testimonial.prev')} class="voices__btn" data-voices-prev disabled>
+            <ArrowLeft class="flip-rtl" aria-hidden="true" />
+          </IconButton>
+          <IconButton label={tr('testimonial.next')} class="voices__btn voices__btn--next" data-voices-next>
+            <ArrowRight class="flip-rtl" aria-hidden="true" />
+          </IconButton>
+        </div>
+      )}
+    <ul
+      role="list"
+      class:list={['voices', { 'voices--single': items.length === 1, 'voices--slider': slider }]}
+      tabindex={slider ? 0 : undefined}
+      aria-label={slider ? tr('testimonial.list') : undefined}
+    >
       {items.map((item) => {
         const q = localized(item.data.quote, lang);
         const role = item.data.role ? localized(item.data.role, lang) : null;
@@ -34,7 +55,7 @@ const live = new Set((await getWork(lang)).map(slugOf));
         const long = q.text.length > 320;
         const project = item.data.project && live.has(item.data.project) ? item.data.project : null;
         return (
-          <li class:list={['voice reveal', { 'voice--long': long }]}>
+          <li class:list={['voice', { reveal: !slider, 'voice--long': long }]}>
             <figure>
               {item.data.draft && <p class="voice__placeholder text-meta">{tr('testimonial.placeholder')}</p>}
               <blockquote class="voice__quote" {...q.attrs}>
@@ -59,8 +80,50 @@ const live = new Set((await getWork(lang)).map(slugOf));
         );
       })}
     </ul>
+    </div>
   )
 }
+
+<script>
+  // Slider: arrows scroll one testimonial at a time; the strip takes the height of
+  // what is in view, so a long letter only makes the block taller while it is shown.
+  for (const wrap of document.querySelectorAll<HTMLElement>('[data-voices]')) {
+    const track = wrap.querySelector<HTMLElement>('.voices--slider');
+    const prev = wrap.querySelector<HTMLButtonElement>('[data-voices-prev]');
+    const next = wrap.querySelector<HTMLButtonElement>('[data-voices-next]');
+    if (!track || !prev || !next) continue;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const rtl = () => getComputedStyle(track).direction === 'rtl';
+    const step = () => (track.firstElementChild as HTMLElement).getBoundingClientRect().width;
+
+    const go = (dir: 1 | -1) =>
+      track.scrollBy({ left: dir * step() * (rtl() ? -1 : 1), behavior: reduce.matches ? 'auto' : 'smooth' });
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+
+    let raf = 0;
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const pos = Math.abs(track.scrollLeft);
+      prev.disabled = pos <= 2;
+      next.disabled = pos >= max - 2;
+      const box = track.getBoundingClientRect();
+      let h = 0;
+      for (const card of Array.from(track.children) as HTMLElement[]) {
+        const r = card.getBoundingClientRect();
+        if (r.right > box.left + 2 && r.left < box.right - 2) h = Math.max(h, card.offsetHeight);
+      }
+      if (h) track.style.height = h + 'px';
+    };
+    const schedule = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+    track.addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    update();
+  }
+</script>
 
 <style>
   .voices {
@@ -180,12 +243,82 @@ const live = new Set((await getWork(lang)).map(slugOf));
     }
   }
 
+  /* ---------- Slider (home): two in view, arrows for the rest ---------- */
+  .voices-wrap {
+    position: relative;
+  }
+
+  .voices__nav {
+    display: none;
+    justify-content: flex-end;
+    gap: var(--s-2);
+    padding: var(--s-4) var(--gutter);
+  }
+
+  :global(.js) .voices__nav {
+    display: flex;
+  }
+
+  .voices__nav :global(.voices__btn) {
+    border: var(--rule) solid var(--line-input);
+  }
+
+  .voices__nav :global(.voices__btn--next:not(:disabled)) {
+    background-color: var(--accent-fill);
+    border-color: var(--accent-fill);
+    color: var(--on-accent);
+  }
+
+  .voices__nav :global(.voices__btn:disabled) {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .voices--slider {
+    display: flex;
+    align-items: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    border-block-end: var(--rule) solid var(--line);
+    transition: height var(--motion-300) var(--ease-out);
+  }
+
+  .voices--slider::-webkit-scrollbar {
+    display: none;
+  }
+
+  .voices--slider:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  .voices--slider .voice {
+    flex: 0 0 88%; /* the next card peeks in on phones */
+    scroll-snap-align: start;
+    border-block-end: 0;
+  }
+
+  .voices--slider .voice + .voice {
+    border-inline-start: var(--rule) solid var(--line);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .voices--slider {
+      transition: none;
+    }
+  }
+
   @media (min-width: 768px) {
+    .voices--slider .voice {
+      flex-basis: 50%;
+    }
     /* Two columns: comfortable line length, also for long letters */
-    .voices:not(.voices--single) {
+    .voices:not(.voices--single):not(.voices--slider) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .voices:not(.voices--single) .voice:nth-child(even) {
+    .voices:not(.voices--single):not(.voices--slider) .voice:nth-child(even) {
       border-inline-start: var(--rule) solid var(--line);
     }
     .voice {

@@ -104,7 +104,7 @@ const idx = (key: string) => `(${String(order.indexOf(key) + 1).padStart(2, '0')
           <span class="num">{idx('voices')}</span> {tr('home.index.voices')}
         </h2>
       </div>
-      <Testimonials lang={lang} items={voices} />
+      <Testimonials lang={lang} items={voices} slider />
     </section>
   )
 }

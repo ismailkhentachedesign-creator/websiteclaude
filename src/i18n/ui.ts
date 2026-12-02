@@ -45,6 +45,9 @@ export const ui = {
     'home.index.voices': 'Client words',
     'testimonial.placeholder': 'Placeholder — local preview only, never published',
     'testimonial.project': 'View the project',
+    'testimonial.prev': 'Previous testimonials',
+    'testimonial.next': 'More testimonials',
+    'testimonial.list': 'Client testimonials',
     'home.about.more': 'More about me',
 
     'skip': 'Skip to main content',
@@ -232,6 +235,9 @@ export const ui = {
     'home.index.voices': 'كلمات العملاء',
     'testimonial.placeholder': 'نص مؤقت — يظهر محليًا فقط ولا يُنشر',
     'testimonial.project': 'شاهد المشروع',
+    'testimonial.prev': 'الآراء السابقة',
+    'testimonial.next': 'المزيد من الآراء',
+    'testimonial.list': 'آراء العملاء',
     'home.about.more': 'المزيد عني',
 
     'skip': 'انتقل إلى المحتوى',
