@@ -86,6 +86,11 @@ export const ui = {
     'home.process.direction': 'Creative Direction',
     'home.process.identity': 'Identity System',
     'home.process.launch': 'Launch',
+    'home.process.discovery.text': 'Conversations with the founders and team to understand the business, its goals and the people it serves.',
+    'home.process.research.text': 'A close look at the market, the competitors and the audience, to find where the brand can stand apart.',
+    'home.process.direction.text': 'One clear strategic idea and a visual direction, agreed together before any design is finalised.',
+    'home.process.identity.text': 'Logo, colour, typography and usage rules, built as one system that holds together in every use.',
+    'home.process.launch.text': 'Final files, brand guidelines and support to roll the identity out across every touchpoint.',
     'home.belief.label': 'Belief',
     'home.belief.text': 'Great brands aren’t built around logos. They’re built around systems.',
 
@@ -267,6 +272,11 @@ export const ui = {
     'home.process.direction': 'التوجيه الإبداعي',
     'home.process.identity': 'نظام الهوية',
     'home.process.launch': 'الإطلاق',
+    'home.process.discovery.text': 'حوارات مع المؤسسين والفريق لفهم النشاط وأهدافه والجمهور الذي يخدمه.',
+    'home.process.research.text': 'دراسة متأنية للسوق والمنافسين والجمهور، لتحديد ما يميّز العلامة عن غيرها.',
+    'home.process.direction.text': 'فكرة استراتيجية واحدة واضحة واتجاه بصري، نتّفق عليهما معًا قبل اعتماد أي تصميم.',
+    'home.process.identity.text': 'الشعار والألوان والخطوط وقواعد الاستخدام، في نظام واحد متماسك في كل تطبيق.',
+    'home.process.launch.text': 'الملفات النهائية ودليل الهوية والمتابعة لتطبيق الهوية في كل نقاط التواصل.',
     'home.belief.label': 'قناعتي',
     'home.belief.text': 'العلامات القوية لا تُبنى حول شعار، بل حول نظام متكامل.',
 

@@ -1,7 +1,6 @@
 ---
 /**
- * The five-step framework from the portfolio PDF.
- * TODO(copy): the PDF names the steps only. Add one line per step if wanted.
+ * The five-step framework from the portfolio PDF, each with one line of explanation.
  */
 import type { Lang } from '@/i18n/ui';
 import { t } from '@/i18n/utils';
@@ -14,21 +13,22 @@ interface Props {
 
 const { lang, layout = 'row' } = Astro.props;
 const tr = t(lang);
-const steps = [
-  tr('home.process.discovery'),
-  tr('home.process.research'),
-  tr('home.process.direction'),
-  tr('home.process.identity'),
-  tr('home.process.launch'),
-];
+const keys = ['discovery', 'research', 'direction', 'identity', 'launch'] as const;
+const steps = keys.map((k) => ({
+  name: tr(`home.process.${k}`),
+  text: tr(`home.process.${k}.text`),
+}));
 ---
 
 <ol class:list={['steps', `steps--${layout}`]} role="list">
   {
-    steps.map((name, i) => (
+    steps.map((s, i) => (
       <li class="step reveal">
         <span class="step__num text-meta num">{String(i + 1).padStart(2, '0')}</span>
-        <h3 class="step__name">{name}</h3>
+        <div class="step__body">
+          <h3 class="step__name">{s.name}</h3>
+          <p class="step__text">{s.text}</p>
+        </div>
       </li>
     ))
   }
@@ -57,20 +57,33 @@ const steps = [
     min-width: 2ch;
   }
 
+  .step__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    max-width: 52ch;
+  }
+
   .step__name {
     font-size: var(--t-h3);
     line-height: var(--lh-heading);
   }
 
+  .step__text {
+    color: var(--fg-2);
+  }
+
   @media (min-width: 768px) {
+    /* Five equal columns with one fixed gutter, so the space between steps is identical */
     .steps--row {
       grid-template-columns: repeat(5, minmax(0, 1fr));
+      column-gap: var(--s-8);
     }
     .steps--row .step {
       flex-direction: column;
+      align-items: flex-start; /* start edge: left in English, right in Arabic */
       gap: var(--s-16);
       padding-block: var(--s-4) 0;
-      padding-inline-end: var(--s-4);
     }
     .steps--row .step:last-child {
       border-block-end: 0;

@@ -9,6 +9,7 @@
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import type { Lang } from '@/i18n/ui';
 import { localizePath, t } from '@/i18n/utils';
+import { Picture } from 'astro:assets';
 import { getPosts, postSlug, formatDate, readingMinutes } from '@/lib/blog';
 import MetaRow from '@/components/MetaRow.astro';
 import Heading from '@/components/Heading.astro';
@@ -37,7 +38,18 @@ const posts = await getPosts(lang);
           <ol role="list" class="posts">
             {posts.map((p) => (
               <li>
-                <a href={localizePath(`/blog/${postSlug(p)}`, lang)} class="post">
+                <a href={localizePath(`/blog/${postSlug(p)}`, lang)} class:list={['post', { 'post--cover': p.data.cover }]}>
+                  {p.data.cover && (
+                    <Picture
+                      src={p.data.cover}
+                      alt=""
+                      formats={['avif', 'webp']}
+                      widths={[400, 800]}
+                      sizes="(min-width: 768px) 320px, 100vw"
+                      class="post__cover"
+                    />
+                  )}
+                  <div class="post__text">
                   <p class="post__meta text-meta">
                     <time class="num" datetime={p.data.date.toISOString()}>
                       {formatDate(p.data.date, lang)}
@@ -52,6 +64,7 @@ const posts = await getPosts(lang);
                     <ArrowUpRight class="post__icon flip-rtl" aria-hidden="true" />
                   </h2>
                   <p class="post__desc">{p.data.description}</p>
+                  </div>
                 </a>
               </li>
             ))}
@@ -116,6 +129,25 @@ const posts = await getPosts(lang);
     text-decoration: none;
   }
 
+  .post__text {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+  }
+
+  /* Cover thumbnail (alt="": the title next to it says what the article is) */
+  .post :global(.post__cover) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background-color: var(--surface-2, var(--line));
+  }
+
+  .post--cover {
+    gap: var(--s-4);
+  }
+
   .post__meta {
     display: flex;
     flex-wrap: wrap;
@@ -159,6 +191,11 @@ const posts = await getPosts(lang);
   @media (min-width: 768px) {
     .post {
       padding: var(--s-8);
+    }
+    .post--cover {
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: var(--s-8);
+      align-items: start;
     }
   }
 
