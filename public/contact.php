@@ -73,6 +73,7 @@ $email   = field('email', 200);
 $company = field('company', 150);
 $country = field('country', 20);
 $type    = field('type', 20);
+$typeOther = field('type_other', 150);
 $budget  = field('budget', 150);
 $message = field('message', 5000, true);
 $lang    = field('_language', 5) === 'ar' ? 'ar' : 'en';
@@ -81,7 +82,12 @@ $errors = [];
 if ($name === '') $errors[] = ['field' => 'name', 'message' => 'Name is missing.'];
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = ['field' => 'email', 'message' => 'Email is not valid.'];
 if ($country === '') $errors[] = ['field' => 'country', 'message' => 'Country is missing.'];
-if (!in_array($type, ['identity', 'rebrand', 'unsure'], true)) $errors[] = ['field' => 'type', 'message' => 'Project type is missing.'];
+$types = [
+    'identity' => 'Brand identity', 'rebrand' => 'Rebrand',
+    'packaging' => 'Packaging', 'editorial' => 'Editorial', 'advertising' => 'Advertising',
+    'presentations' => 'Presentations', 'other' => 'Other',
+];
+if (!isset($types[$type]) || ($type === 'other' && $typeOther === '')) $errors[] = ['field' => 'type', 'message' => 'Project type is missing.'];
 if (mb_strlen($message) < 20) $errors[] = ['field' => 'message', 'message' => 'Message is too short.'];
 if ($errors) {
     reply(422, ['ok' => false, 'errors' => $errors]);
@@ -91,7 +97,6 @@ $countries = [
     'AE' => 'United Arab Emirates', 'SA' => 'Saudi Arabia', 'QA' => 'Qatar', 'KW' => 'Kuwait',
     'BH' => 'Bahrain', 'OM' => 'Oman', 'DZ' => 'Algeria', 'OTHER' => 'Other',
 ];
-$types = ['identity' => 'Brand identity', 'rebrand' => 'Rebrand', 'unsure' => 'Not sure yet'];
 
 $lines = [
     'New project brief from ismailkhentache.com',
@@ -100,7 +105,7 @@ $lines = [
     'Email:    ' . $email,
     'Company:  ' . ($company !== '' ? $company : '—'),
     'Country:  ' . ($countries[$country] ?? $country),
-    'Project:  ' . $types[$type],
+    'Project:  ' . ($type === 'other' ? 'Other: ' . $typeOther : $types[$type]),
     'Budget:   ' . ($budget !== '' ? $budget : '—'),
     'Language: ' . ($lang === 'ar' ? 'Arabic site' : 'English site'),
     '',

@@ -40,7 +40,12 @@ const countries = [
 const types = [
   { v: 'identity', l: tr('form.type.identity') },
   { v: 'rebrand', l: tr('form.type.rebrand') },
-  { v: 'unsure', l: tr('form.type.unsure') },
+  // The same services as "Expertise" on the About page
+  { v: 'packaging', l: tr('about.ex.packaging') },
+  { v: 'editorial', l: tr('about.ex.editorial') },
+  { v: 'advertising', l: tr('about.ex.advertising') },
+  { v: 'presentations', l: tr('about.ex.presentations') },
+  { v: 'other', l: tr('form.type.other') }, // opens a text box to describe the project
 ];
 
 const action = FORM_ENDPOINT || `mailto:${contact.email}`;
@@ -132,6 +137,10 @@ const messages = {
             ))
           }
         </div>
+        <div class="field__other" data-type-other hidden>
+          <label for="cf-type-other" class="field__label">{tr('form.type.otherLabel')}</label>
+          <input id="cf-type-other" name="type_other" type="text" autocomplete="off" maxlength="150" class="field__control" />
+        </div>
         <p id="cf-type-err" class="field__error" hidden></p>
       </fieldset>
 
@@ -191,6 +200,14 @@ const messages = {
     const mailLink = form.querySelector('[data-mail]');
     const draftNote = form.querySelector('[data-draft]');
     const success = document.querySelector('[data-success]');
+    const typeOther = form.elements.namedItem('type_other');
+    const typeOtherWrap = form.querySelector('[data-type-other]');
+    function syncTypeOther(focus) {
+      const on = form.querySelector('input[name="type"]:checked')?.value === 'other';
+      typeOtherWrap.hidden = !on;
+      if (on && focus) typeOther.focus();
+    }
+    form.querySelectorAll('input[name="type"]').forEach((r) => r.addEventListener('change', () => syncTypeOther(true)));
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
     // ---------- Field model ----------
@@ -198,7 +215,13 @@ const messages = {
       name: { el: form.elements.namedItem('name'), check: (v) => v.trim().length > 0 },
       email: { el: form.elements.namedItem('email'), check: (v) => EMAIL_RE.test(v.trim()) },
       country: { el: form.elements.namedItem('country'), check: (v) => v !== '' },
-      type: { group: true, check: () => !!form.querySelector('input[name="type"]:checked') },
+      type: {
+        group: true,
+        check: () => {
+          const r = form.querySelector('input[name="type"]:checked');
+          return !!r && (r.value !== 'other' || typeOther.value.trim().length > 0);
+        },
+      },
       message: { el: form.elements.namedItem('message'), check: (v) => v.trim().length >= 20 },
     };
     const state = {}; // name -> { touched, invalid }
@@ -250,6 +273,7 @@ const messages = {
           validate(k);
         });
         w.addEventListener('change', () => clearError(k));
+        w.addEventListener('input', () => clearError(k));
       } else {
         const el = fields[k].el;
         el.addEventListener('blur', () => {
@@ -295,13 +319,13 @@ const messages = {
       const fd = new FormData(form);
       return {
         name: fd.get('name') || '', email: fd.get('email') || '', company: fd.get('company') || '',
-        country: fd.get('country') || '', type: fd.get('type') || '', budget: fd.get('budget') || '',
+        country: fd.get('country') || '', type: fd.get('type') || '', type_other: fd.get('type_other') || '', budget: fd.get('budget') || '',
         message: fd.get('message') || '', updatedAt: Date.now(),
       };
     }
 
     function hydrate(d) {
-      for (const k of ['name', 'email', 'company', 'country', 'budget', 'message']) {
+      for (const k of ['name', 'email', 'company', 'country', 'type_other', 'budget', 'message']) {
         const el = form.elements.namedItem(k);
         if (el && d[k]) el.value = d[k];
       }
@@ -311,6 +335,7 @@ const messages = {
           if (r) r.checked = true;
         }
       }
+      syncTypeOther(false);
     }
 
     const draft = store.get();
@@ -349,7 +374,7 @@ const messages = {
       const subject = `Project brief — ${d.name || ''}`.trim();
       const body = [
         `Name: ${d.name}`, `Email: ${d.email}`, `Company: ${d.company}`, `Country: ${d.country}`,
-        `Project type: ${d.type}`, `Budget: ${d.budget}`, '', d.message,
+        `Project type: ${d.type === 'other' ? `Other: ${d.type_other}` : d.type}`, `Budget: ${d.budget}`, '', d.message,
       ].join('\n');
       return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     }
@@ -586,6 +611,19 @@ const messages = {
     border-color: var(--accent);
     border-width: 2px;
     padding: calc(var(--s-3) - 1px) calc(var(--s-4) - 1px);
+  }
+
+  /* "Other" project type: a text box under the choices */
+  .field__other {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    margin-block-start: var(--s-4);
+    max-width: 480px;
+  }
+
+  .field__other[hidden] {
+    display: none;
   }
 
   /* ---------- Choice tiles (radios) ---------- */

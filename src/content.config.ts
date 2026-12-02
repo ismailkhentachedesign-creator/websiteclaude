@@ -90,10 +90,10 @@ const blog = defineCollection({
 const testimonials = defineCollection({
   loader: file('src/content/testimonials.json'),
   schema: z.object({
-    /** Slug of the related project in src/content/work, e.g. "tadawi-pharmacies" */
-    project: z.string(),
+    /** Slug of the related project in src/content/work, e.g. "tadawi-pharmacies". Optional: leave out for clients whose project is not on the site. */
+    project: z.string().optional(),
     name: z.string(),
-    role: z.object({ en: z.string(), ar: z.string().optional() }),
+    role: z.object({ en: z.string(), ar: z.string().optional() }).optional(),
     quote: z.object({ en: z.string(), ar: z.string().optional() }),
     draft: z.boolean().default(false),
     order: z.number().int().default(0),

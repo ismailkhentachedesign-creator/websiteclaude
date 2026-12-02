@@ -8,6 +8,7 @@ import ArrowRight from '@lucide/astro/icons/arrow-right';
 import type { Lang } from '@/i18n/ui';
 import { localizePath, t } from '@/i18n/utils';
 import { localized, type Testimonial } from '@/lib/testimonials';
+import { getWork, slugOf } from '@/lib/work';
 
 interface Props {
   lang: Lang;
@@ -19,6 +20,8 @@ interface Props {
 
 const { lang, items, linkProject = true } = Astro.props;
 const tr = t(lang);
+// Link only to projects that are on the site (not hidden or archived)
+const live = new Set((await getWork(lang)).map(slugOf));
 ---
 
 {
@@ -26,23 +29,28 @@ const tr = t(lang);
     <ul role="list" class:list={['voices', { 'voices--single': items.length === 1 }]}>
       {items.map((item) => {
         const q = localized(item.data.quote, lang);
-        const role = localized(item.data.role, lang);
+        const role = item.data.role ? localized(item.data.role, lang) : null;
+        const paras = q.text.split(/\n\s*\n/);
+        const long = q.text.length > 320;
+        const project = item.data.project && live.has(item.data.project) ? item.data.project : null;
         return (
-          <li class="voice reveal">
+          <li class:list={['voice reveal', { 'voice--long': long }]}>
             <figure>
               {item.data.draft && <p class="voice__placeholder text-meta">{tr('testimonial.placeholder')}</p>}
               <blockquote class="voice__quote" {...q.attrs}>
-                <p>{q.text}</p>
+                {paras.map((p) => <p>{p}</p>)}
               </blockquote>
               <figcaption class="voice__by">
                 <span class="voice__name">{item.data.name}</span>
-                <span class="voice__role text-secondary" {...role.attrs}>
-                  {role.text}
-                </span>
+                {role && (
+                  <span class="voice__role text-secondary" {...role.attrs}>
+                    {role.text}
+                  </span>
+                )}
               </figcaption>
             </figure>
-            {linkProject && (
-              <a href={localizePath(`/work/${item.data.project}`, lang)} class="voice__link">
+            {linkProject && project && (
+              <a href={localizePath(`/work/${project}`, lang)} class="voice__link">
                 {tr('testimonial.project')}
                 <ArrowRight class="flip-rtl" aria-hidden="true" />
               </a>
@@ -102,20 +110,33 @@ const tr = t(lang);
     text-wrap: pretty;
   }
 
-  .voice__quote p::before {
+  /* Quote marks open the first paragraph and close the last one */
+  .voice__quote p:first-child::before {
     content: '“';
   }
 
-  .voice__quote p::after {
+  .voice__quote p:last-child::after {
     content: '”';
   }
 
-  .voice__quote:lang(ar) p::before {
+  .voice__quote:lang(ar) p:first-child::before {
     content: '«';
   }
 
-  .voice__quote:lang(ar) p::after {
+  .voice__quote:lang(ar) p:last-child::after {
     content: '»';
+  }
+
+  .voice__quote p + p {
+    margin-block-start: 0.75em;
+  }
+
+  /* Long letters read at body size, not headline size */
+  .voice--long .voice__quote {
+    font-family: var(--f-body, inherit);
+    font-weight: var(--w-regular, 400);
+    font-size: var(--t-h4);
+    line-height: var(--lh-body);
   }
 
   .voice__by {
@@ -160,10 +181,11 @@ const tr = t(lang);
   }
 
   @media (min-width: 768px) {
+    /* Two columns: comfortable line length, also for long letters */
     .voices:not(.voices--single) {
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .voices:not(.voices--single) .voice + .voice {
+    .voices:not(.voices--single) .voice:nth-child(even) {
       border-inline-start: var(--rule) solid var(--line);
     }
     .voice {
