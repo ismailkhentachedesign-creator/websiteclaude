@@ -1,21 +1,28 @@
 ---
-/** Logo as <img>: the two SVG exports share class names, so they are not inlined. */
+/**
+ * Header logo (trial): the icon mark only — a square with the red square inside.
+ * The outer square uses currentColor (white on the dark header, ink on light pages).
+ * The link around it carries the accessible name. The previous image logo is still in
+ * public/logo/ (restore with git if this trial is dropped).
+ */
 interface Props {
   variant?: 'light' | 'dark';
   height?: number;
   class?: string;
 }
 
-const { variant = 'light', height = 32, class: className } = Astro.props;
-// Source viewBox is 1080 × 274.21
-const width = Math.round((1080 / 274.21) * height);
+const { height = 32, class: className } = Astro.props;
 ---
 
-<img
-  src={`/logo/logo-${variant}.svg`}
-  alt=""
-  width={width}
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 32 32"
+  width={height}
   height={height}
   class:list={['logo', className]}
-  decoding="async"
-/>
+  aria-hidden="true"
+  focusable="false"
+>
+  <rect width="32" height="32" fill="currentColor" />
+  <rect x="10" y="10" width="12" height="12" fill="#ED1C24" />
+</svg>
