@@ -13,7 +13,7 @@ export const ui = {
   en: {
     'site.name': 'Ismail Khentache',
     'site.title': 'Strategic Brand Designer',
-    'site.tagline': 'Building brand systems that create business value.',
+    'site.tagline': 'Brand identities with one clear idea behind them.',
 
     'nav.label': 'Main',
     'nav.home': 'Home',
@@ -62,7 +62,7 @@ export const ui = {
     'meta.focus': 'Visual identity systems',
     'meta.base': 'Based in Algeria, working worldwide',
 
-    'footer.cta': 'Let’s build something meaningful.',
+    'footer.cta': 'Have a brand to build? Let’s talk.',
     'footer.contact': 'Contact',
     'footer.social': 'Elsewhere',
     'footer.email': 'Email',
@@ -75,7 +75,7 @@ export const ui = {
 
     'home.eyebrow': 'Ismail Khentache · Strategic Brand Designer',
     'home.positioning':
-      'I help ambitious businesses turn strategy into coherent brand systems that build trust and create long-term value.',
+      'I design brand identities for businesses ready to grow. Each one starts from what makes the business different, and becomes a system that stays consistent from the storefront to the smallest flyer.',
     'home.proof.title': 'At a glance',
     'home.proof.years': 'Years experience',
     'home.proof.projects': 'Branding projects',
@@ -100,7 +100,7 @@ export const ui = {
     'card.view': 'View case study',
 
     'work.title': 'Work',
-    'work.lead': 'Visual identities and rebrands for founders who see design as a strategic investment.',
+    'work.lead': 'Identities and rebrands for a production studio, a pharmacy chain, a real estate developer, a community foundation and more — each one built on a single idea.',
     'work.filter.label': 'Filter by type',
     'work.filter.all': 'All',
     'work.count.one': 'project',
@@ -134,11 +134,11 @@ export const ui = {
     'about.title': 'A strategic brand designer from Algeria',
     'about.portraitAlt': 'Portrait of Ismail Khentache against a dark background.',
     'about.p1':
-      'I help ambitious businesses turn strategy into coherent brand systems that build trust and create long-term value.',
+      'I work with founders and organisations in the Gulf, North Africa and Europe — from a production studio in the UAE and a pharmacy chain in Kuwait to a community foundation in Kraków.',
     'about.p2':
-      'I partner with founders and organisations that see design as a strategic investment rather than a final touch. Every project begins with understanding the business, its audience and its ambitions, before translating that knowledge into a coherent visual identity and communication system.',
+      'Clients often come to me asking for a logo. I start one step earlier, with the business itself: who it serves, who it competes with and where it wants to go. That becomes one clear idea, and the identity is built from that idea.',
     'about.p3':
-      'From positioning and identity to print, packaging, advertising and brand applications, I design every touchpoint with a single goal: consistent brand experiences that people remember and businesses can grow with.',
+      'Then I carry it into everything the brand touches — signage, packaging, print, advertising, social media and presentations — so the business looks and sounds like itself everywhere.',
     'about.belief.label': 'Belief',
     'about.belief': 'Great brands aren’t built around logos. They’re built around systems.',
     'about.quote':
@@ -203,7 +203,7 @@ export const ui = {
     // TODO(verify): Arabic spelling of the surname (خنتاش vs خنطاش).
     'site.name': 'إسماعيل خنتاش',
     'site.title': 'مصمم هوية استراتيجي',
-    'site.tagline': 'أبني أنظمة هوية تصنع قيمة حقيقية لأعمالك.',
+    'site.tagline': 'هويات بصرية تقوم على فكرة واحدة واضحة.',
 
     'nav.label': 'القائمة الرئيسية',
     'nav.home': 'الرئيسية',
@@ -252,7 +252,7 @@ export const ui = {
     'meta.focus': 'أنظمة الهوية البصرية',
     'meta.base': 'من الجزائر، لعملاء حول العالم',
 
-    'footer.cta': 'لنبنِ معًا شيئًا له معنى.',
+    'footer.cta': 'لديك علامة تريد بناءها؟ لنتحدث.',
     'footer.contact': 'تواصل',
     'footer.social': 'تابعني',
     'footer.email': 'البريد',
@@ -265,7 +265,7 @@ export const ui = {
 
     'home.eyebrow': 'إسماعيل خنتاش · مصمم هوية استراتيجي',
     'home.positioning':
-      'أساعد الشركات الطموحة على تحويل استراتيجيتها إلى نظام هوية متكامل، يبني الثقة ويصنع قيمة تدوم.',
+      'أصمم هويات بصرية للشركات المستعدة للنمو. كل هوية تبدأ مما يميّز النشاط، ثم تتحول إلى نظام متّسق من واجهة المحل إلى أصغر منشور.',
     'home.proof.title': 'بالأرقام',
     'home.proof.years': 'سنوات خبرة',
     'home.proof.projects': 'مشروع هوية',
@@ -290,7 +290,7 @@ export const ui = {
     'card.view': 'شاهد المشروع',
 
     'work.title': 'الأعمال',
-    'work.lead': 'هويات بصرية وإعادة بناء علامات لمؤسسين يرون التصميم استثمارًا استراتيجيًا.',
+    'work.lead': 'هويات وإعادة بناء علامات لاستوديو إنتاج وسلسلة صيدليات ومطوّر عقاري ومؤسسة مجتمعية وغيرها، كل منها مبني على فكرة واحدة.',
     'work.filter.label': 'تصفية حسب النوع',
     'work.filter.all': 'الكل',
     'work.count.one': 'مشروع',
@@ -323,11 +323,11 @@ export const ui = {
     'about.title': 'مصمم هوية استراتيجي من الجزائر',
     'about.portraitAlt': 'صورة شخصية لإسماعيل خنتاش على خلفية داكنة.',
     'about.p1':
-      'أساعد الشركات الطموحة على تحويل استراتيجيتها إلى نظام هوية متكامل، يبني الثقة ويصنع قيمة تدوم.',
+      'أعمل مع مؤسسين ومنظمات في الخليج وشمال أفريقيا وأوروبا، من استوديو إنتاج في الإمارات وسلسلة صيدليات في الكويت إلى مؤسسة مجتمعية في كراكوف.',
     'about.p2':
-      'أعمل مع المؤسسين والشركات الذين يرون التصميم استثمارًا استراتيجيًا، لا لمسة أخيرة. كل مشروع يبدأ بفهم النشاط التجاري وجمهوره وطموحاته، ثم أحوّل هذا الفهم إلى هوية بصرية ونظام تواصل متكامل.',
+      'كثيرًا ما يأتيني العملاء بطلب شعار. أنا أبدأ قبل ذلك بخطوة، من النشاط نفسه: من يخدم، ومن ينافس، وإلى أين يريد أن يصل. من هنا تولد فكرة واحدة واضحة، ومنها تُبنى الهوية.',
     'about.p3':
-      'من التموضع والهوية إلى المطبوعات والتغليف والإعلانات وتطبيقات العلامة، أصمم كل نقطة تواصل بهدف واحد: تجربة متسقة يتذكرها الناس وتنمو معها الأعمال.',
+      'ثم أنقلها إلى كل ما تلمسه العلامة: اللافتات والتغليف والمطبوعات والإعلانات ومواقع التواصل والعروض التقديمية، ليبدو النشاط ويتحدث بالطريقة نفسها في كل مكان.',
     'about.belief.label': 'قناعتي',
     'about.belief': 'العلامات القوية لا تُبنى حول شعار، بل حول نظام متكامل.',
     'about.quote': 'أتعامل مع كل مشروع كتحدٍّ تجاري خاص، لا كقائمة مخرجات جاهزة.',
