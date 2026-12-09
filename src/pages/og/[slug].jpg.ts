@@ -1,6 +1,6 @@
 /**
  * Open Graph images, generated at build time (1200×630 JPEG).
- *   /og/default.jpg      — logo on the brand black, for non-project pages
+ *   /og/default.jpg      — the wordmark (with its red square) on the brand black, for non-project pages
  *   /og/<project>.jpg    — the project's cover, cropped to 1.91:1
  */
 import type { APIRoute, GetStaticPaths } from 'astro';
@@ -30,20 +30,19 @@ function coverPath(cover: { src: string; fsPath?: string }): string {
 
 async function defaultImage(): Promise<Buffer> {
   const logoPath = fileURLToPath(new URL('../../../public/logo/logo-light.svg', import.meta.url));
-  const logo = await sharp(await readFile(logoPath)).resize({ width: 640 }).png().toBuffer();
+  const logo = await sharp(await readFile(logoPath)).resize({ width: 720 }).png().toBuffer();
   const meta = await sharp(logo).metadata();
-  // Hairline rule + red mark, as in the portfolio
+  // Hairline rules, as in the portfolio (the red square is part of the wordmark)
   const deco = Buffer.from(
     `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
        <rect x="80" y="80" width="${W - 160}" height="1" fill="#262626"/>
        <rect x="80" y="${H - 81}" width="${W - 160}" height="1" fill="#262626"/>
-       <rect x="${W - 104}" y="${H - 136}" width="24" height="24" fill="#ED1C24"/>
      </svg>`,
   );
   return sharp({ create: { width: W, height: H, channels: 3, background: '#0A0A0A' } })
     .composite([
       { input: deco, left: 0, top: 0 },
-      { input: logo, left: Math.round((W - (meta.width ?? 640)) / 2), top: Math.round((H - (meta.height ?? 160)) / 2) },
+      { input: logo, left: Math.round((W - (meta.width ?? 720)) / 2), top: Math.round((H - (meta.height ?? 160)) / 2) },
     ])
     .jpeg({ quality: 85, mozjpeg: true })
     .toBuffer();

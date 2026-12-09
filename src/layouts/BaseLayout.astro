@@ -43,7 +43,11 @@ const preloads = lang === 'ar' ? [plexArabic500, plexArabic400] : [funnelLatin50
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0A0A0A" />
+    <!-- Favicon: the red-square mark. ICO/PNG for Google and older browsers, apple-touch-icon for iPhone home screens -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {preloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <script is:inline>document.documentElement.classList.add('js');</script>
     <Seo lang={lang} title={title} description={description} path={path} image={image} noindex={noindex} schema={schema} />

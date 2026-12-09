@@ -13,7 +13,7 @@ export const ui = {
   en: {
     'site.name': 'Ismail Khentache',
     'site.title': 'Strategic Brand Designer',
-    'site.tagline': 'Brand identities with one clear idea behind them.',
+    'site.tagline': 'Building identities that make businesses easy to recognise and easy to trust.',
 
     'nav.label': 'Main',
     'nav.home': 'Home',
@@ -25,7 +25,7 @@ export const ui = {
     'nav.dock': 'Site menu',
     'cta.start': 'Start a project',
     'cta.sub': 'Brief by form, email or WhatsApp',
-    'time.city': 'Algiers',
+    'time.city': 'Algeria',
 
     'blog.title': 'Blog',
     'blog.lead': 'Notes on brand strategy, identity systems and building brands that last.',
@@ -134,7 +134,7 @@ export const ui = {
     'about.title': 'A strategic brand designer from Algeria',
     'about.portraitAlt': 'Portrait of Ismail Khentache against a dark background.',
     'about.p1':
-      'I work with founders and organisations in the Gulf, North Africa and Europe — from a production studio in the UAE and a pharmacy chain in Kuwait to a community foundation in Kraków.',
+      'I work with ambitious founders and organisations worldwide — from a production studio in the UAE and a pharmacy chain in Kuwait to a community foundation in Kraków.',
     'about.p2':
       'Clients often come to me asking for a logo. I start one step earlier, with the business itself: who it serves, who it competes with and where it wants to go. That becomes one clear idea, and the identity is built from that idea.',
     'about.p3':
@@ -203,7 +203,7 @@ export const ui = {
     // TODO(verify): Arabic spelling of the surname (خنتاش vs خنطاش).
     'site.name': 'إسماعيل خنتاش',
     'site.title': 'مصمم هوية استراتيجي',
-    'site.tagline': 'هويات بصرية تقوم على فكرة واحدة واضحة.',
+    'site.tagline': 'أبني هويات تجعل الأعمال سهلة التمييز وجديرة بالثقة.',
 
     'nav.label': 'القائمة الرئيسية',
     'nav.home': 'الرئيسية',
@@ -323,7 +323,7 @@ export const ui = {
     'about.title': 'مصمم هوية استراتيجي من الجزائر',
     'about.portraitAlt': 'صورة شخصية لإسماعيل خنتاش على خلفية داكنة.',
     'about.p1':
-      'أعمل مع مؤسسين ومنظمات في الخليج وشمال أفريقيا وأوروبا، من استوديو إنتاج في الإمارات وسلسلة صيدليات في الكويت إلى مؤسسة مجتمعية في كراكوف.',
+      'أعمل مع مؤسسين ومنظمات طموحة حول العالم، من استوديو إنتاج في الإمارات وسلسلة صيدليات في الكويت إلى مؤسسة مجتمعية في كراكوف.',
     'about.p2':
       'كثيرًا ما يأتيني العملاء بطلب شعار. أنا أبدأ قبل ذلك بخطوة، من النشاط نفسه: من يخدم، ومن ينافس، وإلى أين يريد أن يصل. من هنا تولد فكرة واحدة واضحة، ومنها تُبنى الهوية.',
     'about.p3':
