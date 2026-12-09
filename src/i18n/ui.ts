@@ -13,7 +13,7 @@ export const ui = {
   en: {
     'site.name': 'Ismail Khentache',
     'site.title': 'Strategic Brand Designer',
-    'site.tagline': 'Building identities that make businesses easy to recognise and easy to trust.',
+    'site.tagline': 'Building brand systems for ambitious businesses.',
 
     'nav.label': 'Main',
     'nav.home': 'Home',
@@ -203,7 +203,7 @@ export const ui = {
     // TODO(verify): Arabic spelling of the surname (خنتاش vs خنطاش).
     'site.name': 'إسماعيل خنتاش',
     'site.title': 'مصمم هوية استراتيجي',
-    'site.tagline': 'أبني هويات تجعل الأعمال سهلة التمييز وجديرة بالثقة.',
+    'site.tagline': 'أبني أنظمة هوية للشركات الطموحة.',
 
     'nav.label': 'القائمة الرئيسية',
     'nav.home': 'الرئيسية',
