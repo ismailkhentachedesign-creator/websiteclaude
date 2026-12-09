@@ -24,6 +24,8 @@ interface Props {
 
 const { lang, items, linkProject = true, slider: wantSlider = false } = Astro.props;
 const slider = wantSlider && items.length > 2;
+// The label shows even when there are too few items for arrows
+const hasLabel = Astro.slots.has('label');
 const tr = t(lang);
 // Link only to projects that are on the site (not hidden or archived)
 const live = new Set((await getWork(lang)).map(slugOf));
@@ -32,14 +34,19 @@ const live = new Set((await getWork(lang)).map(slugOf));
 {
   items.length > 0 && (
     <div class="voices-wrap" data-voices>
-      {slider && (
+      {(slider || hasLabel) && (
         <div class="voices__nav">
-          <IconButton label={tr('testimonial.prev')} class="voices__btn" data-voices-prev disabled>
-            <ArrowLeft class="flip-rtl" aria-hidden="true" />
-          </IconButton>
-          <IconButton label={tr('testimonial.next')} class="voices__btn voices__btn--next" data-voices-next>
-            <ArrowRight class="flip-rtl" aria-hidden="true" />
-          </IconButton>
+          <slot name="label" />
+          {slider && (
+          <div class="voices__buttons">
+            <IconButton label={tr('testimonial.prev')} class="voices__btn" data-voices-prev disabled>
+              <ArrowLeft class="flip-rtl" aria-hidden="true" />
+            </IconButton>
+            <IconButton label={tr('testimonial.next')} class="voices__btn voices__btn--next" data-voices-next>
+              <ArrowRight class="flip-rtl" aria-hidden="true" />
+            </IconButton>
+          </div>
+          )}
         </div>
       )}
     <ul
@@ -248,14 +255,22 @@ const live = new Set((await getWork(lang)).map(slugOf));
     position: relative;
   }
 
+  /* Section label (slot) and arrows share one line */
   .voices__nav {
-    display: none;
-    justify-content: flex-end;
-    gap: var(--s-2);
-    padding: var(--s-4) var(--gutter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: 0 var(--gutter) var(--s-6);
   }
 
-  :global(.js) .voices__nav {
+  .voices__buttons {
+    display: none;
+    gap: var(--s-2);
+    margin-inline-start: auto;
+  }
+
+  :global(.js) .voices__buttons {
     display: flex;
   }
 

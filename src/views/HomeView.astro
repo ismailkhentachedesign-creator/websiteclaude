@@ -99,12 +99,11 @@ const idx = (key: string) => `(${String(order.indexOf(key) + 1).padStart(2, '0')
 {
   voices.length > 0 && (
     <section class="theme-light voices-section" aria-labelledby="voices-label">
-      <div class="index-row">
-        <h2 id="voices-label" class="index-label text-meta">
+      <Testimonials lang={lang} items={voices} slider>
+        <h2 slot="label" id="voices-label" class="index-label text-meta">
           <span class="num">{idx('voices')}</span> {tr('home.index.voices')}
         </h2>
-      </div>
-      <Testimonials lang={lang} items={voices} slider />
+      </Testimonials>
     </section>
   )
 }
@@ -244,15 +243,20 @@ const idx = (key: string) => `(${String(order.indexOf(key) + 1).padStart(2, '0')
   }
 
   /* ---------- Shared: split layout + index labels ---------- */
+  /* Vertical rhythm: every section opens with one --section-gap. A section closes with
+     another only when the next one changes background; same-background neighbours
+     share a single gap, so the space between blocks is the same everywhere. */
   .split {
     display: grid;
     gap: var(--s-6);
-    padding: var(--s-24) var(--gutter);
+    padding: var(--section-gap) var(--gutter);
   }
 
+  /* Section labels: small, but never smaller than the link beside them */
   .index-label {
     display: flex;
     gap: var(--s-2);
+    font-size: var(--t-secondary);
     font-family: var(--f-body);
     font-weight: var(--w-medium);
     color: var(--fg);
@@ -264,14 +268,17 @@ const idx = (key: string) => `(${String(order.indexOf(key) + 1).padStart(2, '0')
     align-items: center;
     justify-content: space-between;
     gap: var(--s-4);
-    padding: var(--s-16) var(--gutter) var(--s-6);
+    padding: var(--section-gap) var(--gutter) var(--s-6);
+  }
+
+  .index-row .text-link {
+    font-size: var(--t-secondary);
   }
 
   @media (min-width: 768px) {
     .split {
       grid-template-columns: 1fr 1fr;
       column-gap: var(--s-6);
-      padding-block: var(--s-32);
     }
   }
 
@@ -303,7 +310,7 @@ const idx = (key: string) => `(${String(order.indexOf(key) + 1).padStart(2, '0')
   .statement__lead {
     font-family: var(--f-display);
     font-weight: var(--w-display);
-    font-size: var(--t-h1);
+    font-size: var(--t-h2);
     line-height: var(--lh-heading);
     letter-spacing: var(--tracking-display);
     text-wrap: pretty;
@@ -326,18 +333,24 @@ const idx = (key: string) => `(${String(order.indexOf(key) + 1).padStart(2, '0')
     color: var(--fg-2);
   }
 
+  /* Numbers belong to the statement: a smaller gap above them, none below */
+  .statement .split {
+    padding-block-end: var(--s-16);
+  }
+
   .statement__proof {
-    padding: 0 var(--gutter) var(--s-24);
+    padding: 0 var(--gutter);
   }
 
   /* ---------- Work ---------- */
-  .work {
-    padding-block-end: var(--s-24);
+  .voices-section {
+    padding-block: var(--section-gap);
   }
 
   /* ---------- Framework + belief (dark) ---------- */
-  .framework {
-    border-block-end: var(--rule) solid var(--line);
+  /* Framework and belief share the dark background: one gap between them */
+  .belief .split {
+    padding-block-start: 0;
   }
 
   .belief__text {
@@ -352,7 +365,7 @@ const idx = (key: string) => `(${String(order.indexOf(key) + 1).padStart(2, '0')
 
   /* ---------- Journal ---------- */
   .journal {
-    padding-block-end: var(--s-24);
+    padding-block-end: var(--section-gap);
   }
 
   .journal__list {

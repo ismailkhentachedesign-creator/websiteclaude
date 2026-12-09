@@ -53,11 +53,13 @@ const single = images.length === 1;
 </div>
 
 <style>
+  /* Images step out of the text: more space around them than between paragraphs,
+     and stacked images (phones) don't run into each other's captions. */
   .case-images {
     display: grid;
     grid-template-columns: 1fr;
-    gap: var(--s-4);
-    margin-block: var(--s-8);
+    gap: var(--s-8);
+    margin-block: var(--s-12);
   }
 
   .case-images__item {
@@ -76,6 +78,9 @@ const single = images.length === 1;
   }
 
   @media (min-width: 768px) {
+    .case-images {
+      gap: var(--s-6);
+    }
     .case-images:not(.case-images--single) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }

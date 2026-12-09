@@ -121,14 +121,20 @@ const industries = [
     padding-block-start: var(--s-16);
   }
 
+  /* Title → lead → body: the gaps get smaller as the text gets smaller */
   .about-hero__text {
     display: flex;
     flex-direction: column;
-    gap: var(--s-6);
+    gap: var(--s-4);
   }
 
   .about-hero__text :global(.heading) {
     max-width: 14ch;
+    margin-block-end: var(--s-4);
+  }
+
+  .about-hero__lead {
+    margin-block-end: var(--s-2);
   }
 
   .about-hero__lead {
@@ -181,8 +187,12 @@ const industries = [
     gap: var(--s-8);
   }
 
+  /* Same section label as on the home page */
   .belief__label {
-    font-weight: var(--w-regular);
+    font-family: var(--f-body);
+    font-size: var(--t-secondary);
+    font-weight: var(--w-medium);
+    color: var(--fg);
   }
 
   .belief__text {
