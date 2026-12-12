@@ -1,0 +1,341 @@
+---
+/**
+ * Route type: Product detail (page-patterns, detail).
+ * Desktop: images on the start side, buying panel on the end side (sticky).
+ * Phone: title + licences first, then images, details and more products.
+ * Payment happens on the selling platform (external checkout); no card data
+ * ever touches this site.
+ */
+import { Picture } from 'astro:assets';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import type { Lang } from '@/i18n/ui';
+import { localizePath, t } from '@/i18n/utils';
+import { getProducts, imagesOf, price, text, type Product } from '@/lib/shop';
+import Heading from '@/components/Heading.astro';
+import Button from '@/components/Button.astro';
+import ProductCards from '@/components/ProductCards.astro';
+
+interface Props {
+  lang: Lang;
+  product: Product;
+}
+
+const { lang, product } = Astro.props;
+const tr = t(lang);
+const d = product.data;
+const title = text(d.title, lang);
+const summary = text(d.summary, lang);
+const includes = text(d.includes, lang);
+const images = imagesOf(product);
+const more = (await getProducts()).filter((p) => p.id !== product.id).slice(0, 2);
+
+const licences = [
+  { key: 'personal', name: tr('shop.personal'), hint: tr('shop.personal.hint'), amount: d.price.personal, url: d.buyUrl?.personal },
+  ...(d.price.commercial !== undefined
+    ? [{ key: 'commercial', name: tr('shop.commercial'), hint: tr('shop.commercial.hint'), amount: d.price.commercial, url: d.buyUrl?.commercial }]
+    : []),
+];
+---
+
+<article class="product">
+  <div class="product__top">
+    <a href={localizePath('/shop', lang)} class="back-link">
+      <ArrowLeft class="flip-rtl" aria-hidden="true" />
+      {tr('shop.back')}
+    </a>
+    {d.sample && <p class="product__sample text-meta">{tr('shop.sample')}</p>}
+  </div>
+
+  <div class="product__layout">
+    <!-- Buying panel -->
+    <div class="product__panel">
+      <div class="panel">
+        <p class="panel__meta text-meta">{tr(`shop.type.${d.type}`)}</p>
+        <Heading level={1} size="h1" class="panel__title" {...title.attrs}>{title.value}</Heading>
+        <p class="panel__summary" {...summary.attrs}>{summary.value}</p>
+
+        <h2 class="panel__label">{tr('shop.license')}</h2>
+        <ul role="list" class="licences">
+          {
+            licences.map((l) => (
+              <li class="licence">
+                <div class="licence__text">
+                  <p class="licence__name">{l.name}</p>
+                  <p class="licence__hint text-secondary">{l.hint}</p>
+                </div>
+                <p class="licence__price num">{price(l.amount, lang)}</p>
+                {l.url ? (
+                  <Button href={l.url} arrow class="licence__buy" rel="noopener" target="_blank">
+                    {tr('shop.buy')}
+                  </Button>
+                ) : (
+                  <Button variant="secondary" class="licence__buy" disabled aria-disabled="true">
+                    {tr('shop.soon')}
+                  </Button>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="panel__secure text-secondary">{tr('shop.secure')}</p>
+
+        <dl class="details">
+          <div class="details__row">
+            <dt class="text-meta">{tr('shop.includes')}</dt>
+            <dd>
+              <ul role="list" class="details__list" {...includes.attrs}>
+                {includes.value.map((x) => <li>{x}</li>)}
+              </ul>
+            </dd>
+          </div>
+          <div class="details__row">
+            <dt class="text-meta">{tr('shop.formats')}</dt>
+            <dd lang="en" dir="ltr">{d.formats.join(', ')}</dd>
+          </div>
+        </dl>
+
+        <a href={localizePath('/contact', lang)} class="text-link">
+          {tr('shop.questions')}
+          <ArrowRight class="text-link__icon flip-rtl" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+
+    <!-- Images -->
+    <section class="product__images" aria-label={tr('shop.images')}>
+      {
+        images.map((img, i) => (
+          <Picture
+            src={img}
+            alt={`${title.value} — ${i + 1}`}
+            formats={['avif', 'webp']}
+            widths={[640, 960, 1400]}
+            sizes="(min-width: 1024px) 60vw, 100vw"
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchpriority={i === 0 ? 'high' : undefined}
+          />
+        ))
+      }
+    </section>
+  </div>
+
+  {
+    more.length > 0 && (
+      <section class="theme-light product__more" aria-labelledby="more-label">
+        <h2 id="more-label" class="more__label">{tr('shop.more')}</h2>
+        <ProductCards lang={lang} products={more} headingLevel={3} />
+      </section>
+    )
+  }
+</article>
+
+<style>
+  .product__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: var(--s-4) var(--gutter) var(--s-6);
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: var(--hit);
+    font-size: var(--t-secondary);
+    font-weight: var(--w-medium);
+    color: var(--fg-2);
+    text-decoration: none;
+  }
+
+  .back-link :global(svg) {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.5;
+  }
+
+  .product__sample {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--fg);
+  }
+
+  .product__sample::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background-color: var(--accent);
+  }
+
+  /* Phone: buying panel first, then images */
+  .product__layout {
+    display: grid;
+    gap: var(--s-12);
+    padding: 0 var(--gutter) var(--section-gap);
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+
+  .panel__meta {
+    color: var(--fg-2);
+  }
+
+  .panel__summary {
+    max-width: 48ch;
+    margin-block-end: var(--s-4);
+    font-size: var(--t-h4);
+    line-height: var(--lh-body);
+    color: var(--fg-2);
+  }
+
+  .panel__label {
+    font-family: var(--f-body);
+    font-size: var(--t-secondary);
+    font-weight: var(--w-medium);
+  }
+
+  .licences {
+    margin: 0;
+    padding: 0;
+    border-block-start: var(--rule) solid var(--line);
+  }
+
+  .licence {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--s-3) var(--s-4);
+    padding-block: var(--s-4);
+    border-block-end: var(--rule) solid var(--line);
+  }
+
+  .licence__name {
+    font-weight: var(--w-medium);
+  }
+
+  .licence__hint {
+    color: var(--fg-2);
+  }
+
+  .licence__price {
+    font-size: var(--t-h3);
+    font-weight: var(--w-medium);
+  }
+
+  .licence :global(.licence__buy) {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .licence :global(.licence__buy[disabled]) {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .panel__secure {
+    color: var(--fg-2);
+  }
+
+  .details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-6);
+    margin: var(--s-8) 0 var(--s-4);
+  }
+
+  .details__row {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .details__row dt {
+    color: var(--fg-2);
+  }
+
+  .details__row dd {
+    margin: 0;
+  }
+
+  .details__list {
+    margin: 0;
+    padding: 0;
+  }
+
+  .details__list li {
+    padding-block: var(--s-2);
+    border-block-end: var(--rule) solid var(--line);
+  }
+
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--s-2);
+    min-height: var(--hit);
+    font-weight: var(--w-medium);
+    text-decoration: underline;
+    text-decoration-color: var(--line-input);
+    text-underline-offset: 0.2em;
+  }
+
+  .text-link :global(.text-link__icon) {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.5;
+  }
+
+  .product__images {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .product__images :global(img) {
+    width: 100%;
+    height: auto;
+    background-color: var(--surface);
+  }
+
+  .product__more {
+    padding-block: var(--section-gap);
+  }
+
+  .more__label {
+    padding: 0 var(--gutter) var(--s-6);
+    font-family: var(--f-body);
+    font-size: var(--t-secondary);
+    font-weight: var(--w-medium);
+  }
+
+  @media (hover: hover) {
+    .text-link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* Desktop: images start side, sticky buying panel end side */
+  @media (min-width: 1024px) {
+    .product__layout {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--s-12);
+      align-items: start;
+    }
+    .product__images {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .product__panel {
+      grid-column: 2;
+      grid-row: 1;
+      position: sticky;
+      inset-block-start: var(--s-8);
+    }
+  }
+</style>

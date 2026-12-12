@@ -16,6 +16,8 @@ const work = defineCollection({
       title: z.string(),
       /** One sentence for cards and meta descriptions — taken from the PDF. */
       summary: z.string(),
+      /** Optional short line for the home page cards. The full summary stays on the Work page and the case page. */
+      teaser: z.string().optional(),
       client: z.string(),
       /** ISO-like key, see i18n countries map. Leave empty if unknown (TODO). */
       country: z.enum(['uae', 'kuwait', 'algeria', 'poland', 'saudi-arabia']).optional(),
@@ -100,4 +102,28 @@ const testimonials = defineCollection({
   }),
 });
 
-export const collections = { work, blog, testimonials };
+/**
+ * Shop — digital products sold through an external checkout (Gumroad, Lemon Squeezy…).
+ * All products live in one file: src/content/shop.json
+ * Images: src/assets/shop/<id>/cover.jpg, 01.jpg, 02.jpg …
+ * `sample: true` products are design placeholders: they show in `npm run dev` only.
+ * The Shop pages and menu link are only built once one real (non-sample) product exists.
+ */
+const shop = defineCollection({
+  loader: file('src/content/shop.json'),
+  schema: z.object({
+    sample: z.boolean().default(false),
+    order: z.number().int().default(0),
+    type: z.enum(['mockup', 'template', 'presentation', 'asset']),
+    title: z.object({ en: z.string(), ar: z.string().optional() }),
+    summary: z.object({ en: z.string(), ar: z.string().optional() }),
+    /** Prices in US dollars. Commercial is optional (one price only). */
+    price: z.object({ personal: z.number(), commercial: z.number().optional() }),
+    formats: z.array(z.string()),
+    includes: z.object({ en: z.array(z.string()), ar: z.array(z.string()).optional() }),
+    /** Checkout links from the selling platform. Without them the Buy button shows as "coming soon". */
+    buyUrl: z.object({ personal: z.string().url().optional(), commercial: z.string().url().optional() }).optional(),
+  }),
+});
+
+export const collections = { work, blog, testimonials, shop };

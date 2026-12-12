@@ -26,6 +26,13 @@ const tr = t(lang);
     <header class="contact__head">
       <Heading level={1} size="h1">{tr('contact.title')}</Heading>
       <p class="contact__lead">{tr('contact.lead')}</p>
+      <!-- Phones: the direct options sit below the whole form, so offer them here too -->
+      <p class="contact__inline">
+        {tr('contact.inline')}{' '}
+        <a href={`mailto:${contact.email}`}>{tr('footer.email')}</a>
+        <span aria-hidden="true">·</span>
+        <a href={contact.whatsapp} rel="noopener" target="_blank">{tr('footer.whatsapp')}</a>
+      </p>
     </header>
 
     <div class="contact__grid">
@@ -132,7 +139,29 @@ const tr = t(lang);
     color: var(--fg-2);
   }
 
+  .contact__inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--s-2);
+    color: var(--fg-2);
+  }
+
+  .contact__inline a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit);
+    font-weight: var(--w-medium);
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--line-input);
+    text-underline-offset: 0.2em;
+  }
+
   @media (min-width: 768px) {
+    .contact__inline {
+      display: none;
+    }
     .contact__grid {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: var(--s-6);

@@ -19,6 +19,7 @@ import Logo from './Logo.astro';
 import LangSwitch from './LangSwitch.astro';
 import Button from './Button.astro';
 import IconButton from './IconButton.astro';
+import { shopEnabled } from '@/lib/shop';
 
 interface Props {
   lang: Lang;
@@ -32,6 +33,8 @@ const url = Astro.url;
 const links = [
   { path: '/', label: tr('nav.home') },
   { path: '/work', label: tr('nav.work') },
+  // Shop appears only once it has products (samples count in dev only)
+  ...((await shopEnabled()) ? [{ path: '/shop', label: tr('nav.shop') }] : []),
   { path: '/about', label: tr('nav.about') },
   { path: '/blog', label: tr('nav.blog') },
   { path: '/contact', label: tr('nav.contact') },

@@ -7,6 +7,7 @@
  */
 import { Picture } from 'astro:assets';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
+import ArrowDown from '@lucide/astro/icons/arrow-down';
 import type { Lang } from '@/i18n/ui';
 import { localizePath, t } from '@/i18n/utils';
 import { getWork } from '@/lib/work';
@@ -52,6 +53,10 @@ const idx = (key: string) => `(${String(order.indexOf(key) + 1).padStart(2, '0')
     <div class="hero__intro">
       <p class="hero__role text-secondary">{tr('site.title')}</p>
       <p class="hero__tagline">{tr('site.tagline')}</p>
+      <a href="#selected-work" class="hero__work">
+        <span>{tr('home.hero.work')}</span>
+        <ArrowDown class="hero__work-icon" aria-hidden="true" />
+      </a>
     </div>
     <h1 id="hero-name" class="hero__name">
       <span>{nameLines[0]}</span>
@@ -84,7 +89,7 @@ const idx = (key: string) => `(${String(order.indexOf(key) + 1).padStart(2, '0')
 </section>
 
 <!-- Selected identities -->
-<section class="theme-light work" aria-labelledby="work-label">
+<section id="selected-work" class="theme-light work" aria-labelledby="work-label">
   <div class="index-row">
     <h2 id="work-label" class="index-label text-meta"><span class="num">{idx('work')}</span> {tr('home.index.work')}</h2>
     <a href={localizePath('/work', lang)} class="text-link">
@@ -92,7 +97,7 @@ const idx = (key: string) => `(${String(order.indexOf(key) + 1).padStart(2, '0')
       <ArrowRight class="text-link__icon flip-rtl" aria-hidden="true" />
     </a>
   </div>
-  <ProjectRows entries={featured} lang={lang} />
+  <ProjectRows entries={featured} lang={lang} short />
 </section>
 
 <!-- Client words (hidden on the live site until real testimonials exist) -->
@@ -205,6 +210,33 @@ const idx = (key: string) => `(${String(order.indexOf(key) + 1).padStart(2, '0')
     font-size: var(--t-h4);
     line-height: var(--lh-sub);
     color: var(--raw-white);
+  }
+
+  /* Quiet route to the work for visitors who want examples first */
+  .hero__work {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--s-2);
+    min-height: var(--hit);
+    font-size: var(--t-secondary);
+    font-weight: var(--w-medium);
+    color: var(--raw-white);
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.5);
+    text-underline-offset: 0.25em;
+  }
+
+  .hero__work :global(.hero__work-icon) {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.5;
+  }
+
+  @media (hover: hover) {
+    .hero__work:hover {
+      text-decoration-color: currentColor;
+    }
   }
 
   /* Giant name: wordmark exception in .ux-profile.md */

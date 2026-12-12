@@ -18,9 +18,11 @@ interface Props {
   headingLevel?: 2 | 3;
   /** Load the first row eagerly when it sits above the fold. */
   eagerFirst?: boolean;
+  /** Use the short `teaser` line when a project has one (home page). */
+  short?: boolean;
 }
 
-const { entries, lang, headingLevel = 3, eagerFirst = false } = Astro.props;
+const { entries, lang, headingLevel = 3, eagerFirst = false, short = false } = Astro.props;
 const Title = `h${headingLevel}` as 'h2' | 'h3';
 ---
 
@@ -55,7 +57,7 @@ const Title = `h${headingLevel}` as 'h2' | 'h3';
                   {meta.map((m) => <span>{m}</span>)}
                   {d.year && <span class="num">{d.year}</span>}
                 </p>
-                <p class="row__summary" {...fb}>{d.summary}</p>
+                <p class="row__summary" {...fb}>{(short && d.teaser) || d.summary}</p>
               </div>
             </div>
           </a>

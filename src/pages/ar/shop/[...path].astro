@@ -1,0 +1,32 @@
+---
+// Route type: Shop index + product pages. Built only when there are products to show
+// (samples count in `npm run dev` only), so the live site never has an empty shop.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ShopView from '@/views/ShopView.astro';
+import ProductView from '@/views/ProductView.astro';
+import { getProducts, text, type Product } from '@/lib/shop';
+
+export async function getStaticPaths() {
+  const products = await getProducts();
+  if (products.length === 0) return [];
+  return [
+    { params: { path: undefined }, props: { product: null } },
+    ...products.map((product) => ({ params: { path: product.id }, props: { product } })),
+  ];
+}
+
+const { product } = Astro.props as { product: Product | null };
+const lang = 'ar' as const;
+---
+
+{
+  product ? (
+    <BaseLayout lang={lang} title={`${text(product.data.title, lang).value} — المتجر — إسماعيل خنتاش`} description={text(product.data.summary, lang).value} noindex={product.data.sample}>
+      <ProductView lang={lang} product={product} />
+    </BaseLayout>
+  ) : (
+    <BaseLayout lang={lang} title="المتجر — إسماعيل خنتاش" description="موكابات وقوالب وعروض تقديمية من تصميم إسماعيل خنتاش.">
+      <ShopView lang={lang} />
+    </BaseLayout>
+  )
+}

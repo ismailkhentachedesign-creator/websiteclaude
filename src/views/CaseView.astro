@@ -16,6 +16,8 @@ import Heading from '@/components/Heading.astro';
 import Lightbox from '@/components/Lightbox.astro';
 import MediaButton from '@/components/MediaButton.astro';
 import Testimonials from '@/components/Testimonials.astro';
+import Button from '@/components/Button.astro';
+import { ui, type UIKey } from '@/i18n/ui';
 import { getTestimonials } from '@/lib/testimonials';
 
 interface Props {
@@ -38,6 +40,10 @@ const next = all[(idx + 1) % all.length];
 
 // Client words for this project (real ones only on the live site)
 const voices = await getTestimonials(slugOf(entry));
+
+// One contextual invitation per case (WEBSITE-PLAN B), generic for the rest
+const ctaKey = `case.cta.${slugOf(entry)}`;
+const ctaLabel = tr((ctaKey in ui.en ? ctaKey : 'case.cta.default') as UIKey);
 
 const facts = [
   { k: tr('case.client'), v: d.client },
@@ -175,6 +181,12 @@ const gallery = d.gallery;
       </section>
     )
   }
+
+  <!-- Contextual invitation: after the work and the client's words, before Next project -->
+  <section class="container case-cta" aria-labelledby="case-cta-lead">
+    <p id="case-cta-lead" class="case-cta__lead">{tr('case.cta.lead')}</p>
+    <Button href={localizePath('/contact', lang)} arrow>{ctaLabel}</Button>
+  </section>
 
   <!-- Next project -->
   {
@@ -411,6 +423,21 @@ const gallery = d.gallery;
   }
 
   /* ---------- Next project ---------- */
+  .case-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-6);
+    padding-block: var(--section-gap) 0;
+  }
+
+  .case-cta__lead {
+    font-family: var(--f-display);
+    font-size: var(--t-h2);
+    line-height: var(--lh-heading);
+  }
+
   .next {
     padding-block: var(--section-gap);
   }

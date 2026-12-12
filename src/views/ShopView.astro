@@ -1,0 +1,81 @@
+---
+/**
+ * Route type: Shop index (page-patterns, list). Same head as the Work page,
+ * then a two-column grid of products on the light section.
+ */
+import type { Lang } from '@/i18n/ui';
+import { t } from '@/i18n/utils';
+import { getProducts } from '@/lib/shop';
+import MetaRow from '@/components/MetaRow.astro';
+import Heading from '@/components/Heading.astro';
+import ProductCards from '@/components/ProductCards.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const tr = t(lang);
+const products = await getProducts();
+const hasSamples = products.some((p) => p.data.sample);
+---
+
+<section class="shop-index">
+  <div class="shop-index__head">
+    <MetaRow lang={lang} />
+    <div class="shop-index__title">
+      <Heading level={1} size="display">{tr('shop.title')}</Heading>
+      <p class="shop-index__count text-meta num">({products.length})</p>
+    </div>
+    <p class="shop-index__lead">{tr('shop.lead')}</p>
+    {hasSamples && <p class="shop-index__sample text-meta">{tr('shop.sample')}</p>}
+  </div>
+  <div class="theme-light shop-index__grid">
+    <ProductCards lang={lang} products={products} eagerFirst />
+  </div>
+</section>
+
+<style>
+  .shop-index__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-8);
+    padding: var(--s-4) var(--gutter) var(--s-16);
+  }
+
+  .shop-index__title {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-3);
+    padding-block-start: var(--s-12);
+  }
+
+  .shop-index__count {
+    color: var(--fg-2);
+  }
+
+  .shop-index__lead {
+    max-width: 48ch;
+    font-size: var(--t-h4);
+    line-height: var(--lh-body);
+    color: var(--fg-2);
+  }
+
+  .shop-index__sample {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--fg);
+  }
+
+  .shop-index__sample::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background-color: var(--accent);
+  }
+
+  .shop-index__grid {
+    padding-block-end: var(--section-gap);
+  }
+</style>

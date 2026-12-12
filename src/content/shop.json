@@ -1,0 +1,70 @@
+[
+    {
+        "id": "brand-guidelines",
+        "sample": true,
+        "order": 1,
+        "type": "template",
+        "title": { "en": "Brand Guidelines Template", "ar": "قالب دليل الهوية" },
+        "summary": {
+            "en": "A complete brand book layout: logo rules, colour, typography and applications, ready to fill with your client's brand.",
+            "ar": "تصميم كامل لدليل الهوية: قواعد الشعار والألوان والخطوط والتطبيقات، جاهز لتملأه بهوية عميلك."
+        },
+        "price": { "personal": 39, "commercial": 79 },
+        "formats": ["InDesign", "Figma"],
+        "includes": {
+            "en": ["40 page layouts", "Paragraph and colour styles", "Free fonts only", "Quick-start PDF guide"],
+            "ar": ["40 صفحة جاهزة", "أنماط الفقرات والألوان", "خطوط مجانية فقط", "دليل PDF للبدء السريع"]
+        }
+    },
+    {
+        "id": "stationery-mockup",
+        "sample": true,
+        "order": 2,
+        "type": "mockup",
+        "title": { "en": "Stationery Mockup Kit", "ar": "مجموعة موكاب القرطاسية" },
+        "summary": {
+            "en": "Business cards, letterhead and envelope scenes to present an identity the way clients will see it.",
+            "ar": "مشاهد لبطاقات العمل والورق الرسمي والأظرف، لعرض الهوية كما سيراها العميل."
+        },
+        "price": { "personal": 19, "commercial": 39 },
+        "formats": ["Photoshop (PSD)"],
+        "includes": {
+            "en": ["6 scenes, 4000 × 3000 px", "Smart objects", "Editable shadows and background", "Quick-start PDF guide"],
+            "ar": ["6 مشاهد بدقة 4000 × 3000", "كائنات ذكية", "ظلال وخلفية قابلة للتعديل", "دليل PDF للبدء السريع"]
+        }
+    },
+    {
+        "id": "brand-presentation",
+        "sample": true,
+        "order": 3,
+        "type": "presentation",
+        "title": { "en": "Brand Presentation Deck", "ar": "عرض تقديمي للهوية" },
+        "summary": {
+            "en": "The slide deck to walk a client through strategy, concept and the final identity, one clear idea per slide.",
+            "ar": "عرض تقديمي يأخذ العميل من الاستراتيجية إلى الفكرة ثم الهوية النهائية، بفكرة واضحة في كل شريحة."
+        },
+        "price": { "personal": 29, "commercial": 59 },
+        "formats": ["Keynote", "PowerPoint", "Google Slides"],
+        "includes": {
+            "en": ["30 slides, 16:9", "Light and dark versions", "Image placeholders", "Quick-start PDF guide"],
+            "ar": ["30 شريحة بمقاس 16:9", "نسخة فاتحة وأخرى داكنة", "أماكن جاهزة للصور", "دليل PDF للبدء السريع"]
+        }
+    },
+    {
+        "id": "portfolio-template",
+        "sample": true,
+        "order": 4,
+        "type": "template",
+        "title": { "en": "Portfolio & Case Study Template", "ar": "قالب البورتفوليو ودراسة الحالة" },
+        "summary": {
+            "en": "An editorial portfolio layout to tell each project as a story: the brief, the challenge, the idea and the result.",
+            "ar": "تصميم بورتفوليو تحريري يروي كل مشروع كقصة: الطلب والتحدي والفكرة والنتيجة."
+        },
+        "price": { "personal": 24, "commercial": 49 },
+        "formats": ["InDesign", "Figma"],
+        "includes": {
+            "en": ["24 page layouts, A4 landscape", "Grid and text styles", "Free fonts only", "Quick-start PDF guide"],
+            "ar": ["24 صفحة بمقاس A4 أفقي", "شبكة وأنماط نصوص", "خطوط مجانية فقط", "دليل PDF للبدء السريع"]
+        }
+    }
+]
