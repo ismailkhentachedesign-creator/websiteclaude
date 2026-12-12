@@ -12,9 +12,11 @@ import Button from './Button.astro';
 interface Props {
   lang: Lang;
   cta?: boolean;
+  /** Optional line between the CTA headline and button (About only). */
+  ctaLead?: string;
 }
 
-const { lang, cta = true } = Astro.props;
+const { lang, cta = true, ctaLead } = Astro.props;
 const tr = t(lang);
 const pages = [
   { path: '/', label: tr('nav.home') },
@@ -35,9 +37,18 @@ const nameLines = lang === 'ar' ? ['إسماعيل', 'خنتاش'] : ['Ismail', 
   {
     cta && (
       <div class="footer__cta">
-        <Heading level={2} size="h1">
-          {tr('footer.cta')}
-        </Heading>
+        {ctaLead ? (
+          <div class="footer__cta-text">
+            <Heading level={2} size="h1">
+              {tr('footer.cta')}
+            </Heading>
+            <p class="footer__cta-lead">{ctaLead}</p>
+          </div>
+        ) : (
+          <Heading level={2} size="h1">
+            {tr('footer.cta')}
+          </Heading>
+        )}
         <Button href={localizePath('/contact', lang)} arrow>
           {tr('cta.start')}
         </Button>
@@ -100,6 +111,19 @@ const nameLines = lang === 'ar' ? ['إسماعيل', 'خنتاش'] : ['Ismail', 
     gap: var(--s-8);
     padding-block-end: var(--s-16);
     border-block-end: var(--rule) solid var(--line);
+  }
+
+  .footer__cta-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+
+  .footer__cta-lead {
+    max-width: 44ch;
+    font-size: var(--t-h4);
+    line-height: var(--lh-body);
+    color: var(--fg-2);
   }
 
   .footer__cta :global(.heading) {

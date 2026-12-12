@@ -57,9 +57,10 @@ const industries = [
     <div class="about-hero__grid">
       <div class="about-hero__text">
         <Heading level={1} size="h1" id="about-title">{tr('about.title')}</Heading>
-        <p class="about-hero__lead">{tr('about.p1')}</p>
-        <p class="about-hero__body">{tr('about.p2')}</p>
-        <p class="about-hero__body">{tr('about.p3')}</p>
+        <p class="about-hero__lead">{tr('about.intro.1')}</p>
+        <p class="about-hero__body">{tr('about.intro.2')}</p>
+        <p class="about-hero__body">{tr('about.intro.3')}</p>
+        <p class="about-hero__body">{tr('about.intro.4')}</p>
       </div>
       <figure class="about-hero__portrait">
         <Picture
@@ -81,17 +82,6 @@ const industries = [
   <div class="container">
     <h2 id="about-proof" class="visually-hidden">{tr('home.proof.title')}</h2>
     <ProofNumbers lang={lang} />
-  </div>
-</section>
-
-<!-- Belief -->
-<section class="section" aria-labelledby="about-belief">
-  <div class="container belief">
-    <h2 id="about-belief" class="belief__label text-meta">{tr('about.belief.label')}</h2>
-    <p class="belief__text reveal">{tr('about.belief')}</p>
-    <blockquote class="belief__quote reveal">
-      <p>{tr('about.quote')}</p>
-    </blockquote>
   </div>
 </section>
 
@@ -127,6 +117,15 @@ const industries = [
   </div>
 </section>
 
+<!-- Design philosophy (was Belief; same section and anchor) -->
+<section class="section" aria-labelledby="about-belief">
+  <div class="container belief">
+    <h2 id="about-belief" class="belief__label text-meta">{tr('about.philosophy.label')}</h2>
+    <p class="belief__text reveal">{tr('about.philosophy.title')}</p>
+    <p class="belief__body reveal">{tr('about.philosophy.body')}</p>
+  </div>
+</section>
+
 <!-- Expertise + industries -->
 <section class="section" aria-label={`${tr('about.expertise')} / ${tr('about.industries')}`}>
   <div class="container lists">
@@ -148,7 +147,7 @@ const industries = [
 <!-- Framework -->
 <section class="section theme-light" aria-labelledby="about-process">
   <div class="container">
-    <Heading level={2} size="h2" id="about-process" class="about-process__title">{tr('home.process.title')}</Heading>
+    <Heading level={2} size="h2" id="about-process" class="about-process__title">{tr('about.process.title')}</Heading>
     <ProcessSteps lang={lang} />
   </div>
 </section>
@@ -246,6 +245,13 @@ const industries = [
     line-height: var(--lh-display);
     letter-spacing: var(--tracking-display);
     text-wrap: balance;
+  }
+
+  .belief__body {
+    max-width: 44ch;
+    font-size: var(--t-h4);
+    line-height: var(--lh-body);
+    color: var(--fg-2);
   }
 
   .belief__quote {
@@ -355,7 +361,7 @@ const industries = [
   /* Desktop: index · name | text + example | case link */
   @media (min-width: 1024px) {
     .service {
-      grid-template-columns: var(--s-12) minmax(0, 4fr) minmax(0, 6fr) auto;
+      grid-template-columns: var(--s-12) minmax(0, 4fr) minmax(0, 6fr) 15rem;
       column-gap: var(--s-6);
       align-items: start;
     }

@@ -2,8 +2,9 @@
 // Route type: About
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import AboutView from '@/views/AboutView.astro';
+import { ui } from '@/i18n/ui';
 ---
 
-<BaseLayout lang="en" title="About — Ismail Khentache" description="Ismail Khentache is a strategic brand designer from Algeria, starting every identity with the business: its audience, its competitors and its ambition.">
+<BaseLayout lang="en" footerLead={ui.en['about.footer.lead']} title="About — Ismail Khentache" description="Ismail Khentache is a strategic brand designer from Algeria, starting every identity with the business: its audience, its competitors and its ambition.">
   <AboutView lang="en" />
 </BaseLayout>

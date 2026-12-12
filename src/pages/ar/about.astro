@@ -2,8 +2,9 @@
 // Route type: About
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import AboutView from '@/views/AboutView.astro';
+import { ui } from '@/i18n/ui';
 ---
 
-<BaseLayout lang="ar" title="من أنا — إسماعيل خنتاش" description="إسماعيل خنتاش مصمم هوية استراتيجي من الجزائر، يبدأ كل هوية من النشاط نفسه: جمهوره ومنافسيه وطموحه.">
+<BaseLayout lang="ar" footerLead={ui.ar['about.footer.lead']} title="من أنا — إسماعيل خنتاش" description="إسماعيل خنتاش مصمم هوية استراتيجي من الجزائر، يبدأ كل هوية من النشاط نفسه: جمهوره ومنافسيه وطموحه.">
   <AboutView lang="ar" />
 </BaseLayout>

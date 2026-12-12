@@ -28,11 +28,13 @@ interface Props {
   schema?: boolean;
   /** Hide the footer CTA block (e.g. on the contact page itself). */
   footerCta?: boolean;
+  /** Optional supporting line under the footer CTA headline (About only). */
+  footerLead?: string;
   /** Top bar floats over a full-bleed hero (home). */
   overlayHeader?: boolean;
 }
 
-const { lang, title, description, path, image, noindex, schema, footerCta = true, overlayHeader = false } = Astro.props;
+const { lang, title, description, path, image, noindex, schema, footerCta = true, footerLead, overlayHeader = false } = Astro.props;
 const tr = t(lang);
 const preloads = lang === 'ar' ? [plexArabic500, plexArabic400] : [funnelLatin500, groteskLatin400];
 ---
@@ -58,7 +60,7 @@ const preloads = lang === 'ar' ? [plexArabic500, plexArabic400] : [funnelLatin50
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer lang={lang} cta={footerCta} />
+    <Footer lang={lang} cta={footerCta} ctaLead={footerLead} />
     <script>
       // Reveal-on-scroll. Siblings inside one parent get a 30ms stagger (cap 200ms).
       const items = document.querySelectorAll<HTMLElement>('.reveal');
